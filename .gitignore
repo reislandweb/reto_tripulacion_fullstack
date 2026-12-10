@@ -1,0 +1,47 @@
+# Dependencias
+node_modules/
+Backend/node_modules/
+FrontEnd/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables de entorno y secretos (NUNCA subir claves reales)
+.env
+.env.*
+!.env.example
+Backend/.env
+Backend/.env.*
+!Backend/.env.example
+FrontEnd/.env
+FrontEnd/.env.*
+!FrontEnd/.env.example
+
+# Builds y salidas de compilación (Vite / Node)
+dist/
+build/
+FrontEnd/dist/
+FrontEnd/build/
+coverage/
+*.tsbuildinfo
+
+# Logs y temporales
+logs/
+*.log
+
+# Sistema operativo (Windows / macOS / Linux)
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores / IDEs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+docs/notas.txt
+MisCosas
