@@ -1,0 +1,643 @@
+{
+  "_nota": "Ejemplo de las 6 tablas de estructura_datos.json v1.1. empresas, senales, puntuaciones y recomendaciones son 5 empresas reales; prob_venta, lead_score y segmento son ilustrativos (version_modelo = ejemplo_no_real); avisos y resultados_llamadas son filas ilustrativas.",
+  "_casos": {
+    "croda.com": "llamar, M365 directo, empate de notas",
+    "dialenga.com": "llamar, correo en Google",
+    "nokselspain.com": "nutrir",
+    "himoinsa.com": "excluir_grupo, pasarela hornetsecurity",
+    "rvgrup.com": "sin_datos, sin servidor de correo"
+  },
+  "empresas": [
+    {
+      "dominio": "croda.com",
+      "razon_social": "CRODA IBERICA S.A.U.",
+      "provincia": "Barcelona",
+      "sector": "C",
+      "cnae": "2059",
+      "forma_juridica": "Sociedad anónima unipersonal",
+      "empleados": null,
+      "facturacion_eur": 170600000,
+      "fuente_facturacion": "importe_publicado",
+      "crecimiento_ventas": 7.58,
+      "resultado_eur": 3820120,
+      "origen": "real",
+      "actualizado_en": "2026-12-10"
+    },
+    {
+      "dominio": "dialenga.com",
+      "razon_social": "SINGULAR PEOPLE EUROPE SLU",
+      "provincia": "Madrid",
+      "sector": "J",
+      "cnae": "6210",
+      "forma_juridica": "Sociedad limitada unipersonal",
+      "empleados": null,
+      "facturacion_eur": 72140000,
+      "fuente_facturacion": "estimada_por_puesto",
+      "crecimiento_ventas": 22.25,
+      "resultado_eur": null,
+      "origen": "real",
+      "actualizado_en": "2026-12-10"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "razon_social": "NOKSEL ESPAÑA SA",
+      "provincia": "Madrid",
+      "sector": "C",
+      "cnae": "2420",
+      "forma_juridica": "Sociedad anónima",
+      "empleados": null,
+      "facturacion_eur": 110800000,
+      "fuente_facturacion": "importe_publicado",
+      "crecimiento_ventas": 23.16,
+      "resultado_eur": 11375517,
+      "origen": "real",
+      "actualizado_en": "2026-12-10"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "razon_social": "HIMOINSA SL",
+      "provincia": "Madrid",
+      "sector": "G46",
+      "cnae": "4664",
+      "forma_juridica": "Sociedad limitada",
+      "empleados": null,
+      "facturacion_eur": 244300000,
+      "fuente_facturacion": "importe_publicado",
+      "crecimiento_ventas": 8.39,
+      "resultado_eur": 22398669,
+      "origen": "real",
+      "actualizado_en": "2026-12-10"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "razon_social": "RESIDENCIAL TIBIDABO SA",
+      "provincia": "Barcelona",
+      "sector": "R",
+      "cnae": "9200",
+      "forma_juridica": "Sociedad anónima unipersonal",
+      "empleados": null,
+      "facturacion_eur": 53700000,
+      "fuente_facturacion": "estimada_por_puesto",
+      "crecimiento_ventas": 2.17,
+      "resultado_eur": null,
+      "origen": "real",
+      "actualizado_en": "2026-12-10"
+    }
+  ],
+  "senales": [
+    {
+      "dominio": "croda.com",
+      "escaneado_en": "2026-12-10",
+      "proveedor_correo": "m365",
+      "pasarela": null,
+      "mx_principal": "croda-com.mail.protection.outlook.com",
+      "grupo_hornet": false,
+      "grupo_hornet_spf": false,
+      "spf_existe": true,
+      "spf_estricto": true,
+      "spf_incluye_m365": true,
+      "spf_incluye_google": false,
+      "spf_n_servicios": 8,
+      "spf_servicios_seguridad": [],
+      "dmarc_politica": "reject",
+      "dmarc_pct": 100,
+      "m365_verificado": false,
+      "tenant_tipo": "managed",
+      "autodiscover": "m365",
+      "intune": false,
+      "teams": false,
+      "adfs": false,
+      "competidor_awareness": false,
+      "competidor_dmarc": false
+    },
+    {
+      "dominio": "dialenga.com",
+      "escaneado_en": "2026-12-10",
+      "proveedor_correo": "google",
+      "pasarela": null,
+      "mx_principal": "aspmx.l.google.com",
+      "grupo_hornet": false,
+      "grupo_hornet_spf": false,
+      "spf_existe": true,
+      "spf_estricto": false,
+      "spf_incluye_m365": false,
+      "spf_incluye_google": true,
+      "spf_n_servicios": 3,
+      "spf_servicios_seguridad": [],
+      "dmarc_politica": "reject",
+      "dmarc_pct": 100,
+      "m365_verificado": false,
+      "tenant_tipo": "unknown",
+      "autodiscover": "m365",
+      "intune": false,
+      "teams": false,
+      "adfs": false,
+      "competidor_awareness": false,
+      "competidor_dmarc": false
+    },
+    {
+      "dominio": "nokselspain.com",
+      "escaneado_en": "2026-12-10",
+      "proveedor_correo": "otro",
+      "pasarela": null,
+      "mx_principal": "mx.uzmanposta.com",
+      "grupo_hornet": false,
+      "grupo_hornet_spf": false,
+      "spf_existe": true,
+      "spf_estricto": true,
+      "spf_incluye_m365": false,
+      "spf_incluye_google": false,
+      "spf_n_servicios": 1,
+      "spf_servicios_seguridad": [],
+      "dmarc_politica": "quarantine",
+      "dmarc_pct": 100,
+      "m365_verificado": true,
+      "tenant_tipo": "managed",
+      "autodiscover": "no_existe",
+      "intune": false,
+      "teams": false,
+      "adfs": false,
+      "competidor_awareness": false,
+      "competidor_dmarc": false
+    },
+    {
+      "dominio": "himoinsa.com",
+      "escaneado_en": "2026-12-10",
+      "proveedor_correo": "pasarela",
+      "pasarela": "hornetsecurity",
+      "mx_principal": "mx01.hornetsecurity.com",
+      "grupo_hornet": true,
+      "grupo_hornet_spf": true,
+      "spf_existe": true,
+      "spf_estricto": true,
+      "spf_incluye_m365": true,
+      "spf_incluye_google": false,
+      "spf_n_servicios": 3,
+      "spf_servicios_seguridad": [
+        "hornetsecurity",
+        "knowbe4"
+      ],
+      "dmarc_politica": "quarantine",
+      "dmarc_pct": 100,
+      "m365_verificado": true,
+      "tenant_tipo": "federated",
+      "autodiscover": "m365",
+      "intune": true,
+      "teams": false,
+      "adfs": true,
+      "competidor_awareness": true,
+      "competidor_dmarc": false
+    },
+    {
+      "dominio": "rvgrup.com",
+      "escaneado_en": "2026-12-10",
+      "proveedor_correo": "sin_mx",
+      "pasarela": null,
+      "mx_principal": null,
+      "grupo_hornet": false,
+      "grupo_hornet_spf": false,
+      "spf_existe": false,
+      "spf_estricto": false,
+      "spf_incluye_m365": false,
+      "spf_incluye_google": false,
+      "spf_n_servicios": 0,
+      "spf_servicios_seguridad": [],
+      "dmarc_politica": "none",
+      "dmarc_pct": 100,
+      "m365_verificado": false,
+      "tenant_tipo": "unknown",
+      "autodiscover": "no_existe",
+      "intune": false,
+      "teams": false,
+      "adfs": false,
+      "competidor_awareness": false,
+      "competidor_dmarc": false
+    }
+  ],
+  "puntuaciones": [
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_protection",
+      "nota": 70,
+      "motivos": [
+        "+70 correo directo a Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_backup",
+      "nota": 60,
+      "motivos": [
+        "+40 correo en Microsoft 365",
+        "+20 autodiscover en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "dmarc_manager",
+      "nota": 20,
+      "motivos": [
+        "+20 SPF con 8 servicios autorizados"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "security_awareness",
+      "nota": 70,
+      "motivos": [
+        "+40 sin pasarela de seguridad delante del correo",
+        "+30 correo en la nube (M365 o Google)"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "permission_manager",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "vm_backup",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_protection",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: el correo no está en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_backup",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: sin tenant de Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "dmarc_manager",
+      "nota": 20,
+      "motivos": [
+        "+20 SPF no estricto (~all o ?all)"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "security_awareness",
+      "nota": 70,
+      "motivos": [
+        "+40 sin pasarela de seguridad delante del correo",
+        "+30 correo en la nube (M365 o Google)"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "permission_manager",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "vm_backup",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_protection",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: el correo no está en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_backup",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "dmarc_manager",
+      "nota": 10,
+      "motivos": [
+        "+10 DMARC en quarantine al 100 %"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "security_awareness",
+      "nota": 40,
+      "motivos": [
+        "+40 sin pasarela de seguridad delante del correo"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "permission_manager",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "vm_backup",
+      "nota": 30,
+      "motivos": [
+        "+30 correo en servidor propio"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_protection",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: el correo no está en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_backup",
+      "nota": 40,
+      "motivos": [
+        "+20 usa Intune",
+        "+20 autodiscover en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "dmarc_manager",
+      "nota": 10,
+      "motivos": [
+        "+10 DMARC en quarantine al 100 %"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "security_awareness",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "permission_manager",
+      "nota": 30,
+      "motivos": [
+        "+30 tenant federado"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "vm_backup",
+      "nota": 40,
+      "motivos": [
+        "+40 tiene ADFS (servidores propios)"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_protection",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: el correo no está en Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "total_backup",
+      "nota": 0,
+      "motivos": [
+        "requisito no cumplido: sin tenant de Microsoft 365"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "dmarc_manager",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "security_awareness",
+      "nota": 40,
+      "motivos": [
+        "+40 sin pasarela de seguridad delante del correo"
+      ],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "permission_manager",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "producto": "vm_backup",
+      "nota": 0,
+      "motivos": [],
+      "version_reglas": "acordadas-ciber-2026-12-11"
+    }
+  ],
+  "recomendaciones": [
+    {
+      "dominio": "croda.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "estado": "llamar",
+      "nba": "total_protection",
+      "siguientes_productos": [
+        "security_awareness",
+        "total_backup"
+      ],
+      "plan_recomendado": "plan_4_compliance_awareness",
+      "prob_venta": 0.06,
+      "lead_score": 92,
+      "segmento": "alta",
+      "version_modelo": "ejemplo_no_real"
+    },
+    {
+      "dominio": "dialenga.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "estado": "llamar",
+      "nba": "security_awareness",
+      "siguientes_productos": [],
+      "plan_recomendado": null,
+      "prob_venta": 0.04,
+      "lead_score": 71,
+      "segmento": "media",
+      "version_modelo": "ejemplo_no_real"
+    },
+    {
+      "dominio": "nokselspain.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "estado": "nutrir",
+      "nba": null,
+      "siguientes_productos": [],
+      "plan_recomendado": null,
+      "prob_venta": 0.01,
+      "lead_score": 18,
+      "segmento": "baja",
+      "version_modelo": "ejemplo_no_real"
+    },
+    {
+      "dominio": "himoinsa.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "estado": "excluir_grupo",
+      "nba": null,
+      "siguientes_productos": [],
+      "plan_recomendado": null,
+      "prob_venta": null,
+      "lead_score": null,
+      "segmento": null,
+      "version_modelo": null
+    },
+    {
+      "dominio": "rvgrup.com",
+      "calculado_en": "2026-12-11",
+      "escaneado_en": "2026-12-10",
+      "estado": "sin_datos",
+      "nba": null,
+      "siguientes_productos": [],
+      "plan_recomendado": null,
+      "prob_venta": null,
+      "lead_score": null,
+      "segmento": null,
+      "version_modelo": null
+    }
+  ],
+  "avisos": [
+    {
+      "id": 1,
+      "dominio": "dialenga.com",
+      "fecha": "2026-12-17",
+      "tipo": "sube_nota",
+      "detalle": "EJEMPLO ILUSTRATIVO: la nota de DMARC Manager sube de 50 a 70 (SPF con 4 servicios o más)",
+      "nota_antes": 50,
+      "nota_despues": 70
+    },
+    {
+      "id": 2,
+      "dominio": "nokselspain.com",
+      "fecha": "2026-12-17",
+      "tipo": "paso_a_m365",
+      "detalle": "EJEMPLO ILUSTRATIVO: el correo pasa a Microsoft 365; Total Protection sube de 0 a 70",
+      "nota_antes": 0,
+      "nota_despues": 70
+    }
+  ],
+  "resultados_llamadas": [
+    {
+      "id": 1,
+      "dominio": "croda.com",
+      "fecha": "2026-12-15",
+      "producto_ofrecido": "total_protection",
+      "resultado": "volver_a_llamar",
+      "comercial": "comercial_1",
+      "notas": "EJEMPLO ILUSTRATIVO: pide propuesta para enero"
+    },
+    {
+      "id": 2,
+      "dominio": "dialenga.com",
+      "fecha": "2026-12-15",
+      "producto_ofrecido": "security_awareness",
+      "resultado": "sin_respuesta",
+      "comercial": "comercial_2",
+      "notas": null
+    }
+  ]
+}
