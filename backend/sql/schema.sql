@@ -3,19 +3,21 @@
 DROP TABLE IF EXISTS users CASCADE;
 
 --  CREACIÓN DE ESTRUCTURA
-CREATE TABLE IF NOT EXISTS users (W
+CREATE TABLE IF NOT EXISTS users (
     users_id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
     password TEXT,
+    role VARCHAR(20) DEFAULT,
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
 -- Insertar usuario de prueba
-INSERT INTO users (username, email, password)
+INSERT INTO users (username, email, password, role)
 VALUES (
   'admin_prueba',
-  'admin@cosmosvault.test',
-  '123456'
+  'admin@ejemplo.com',
+  '123456',
+  'user'
 )
