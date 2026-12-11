@@ -8,6 +8,7 @@ const session = require("express-session");
 // Middlewares
 
 // Rutas del proyecto
+const usersRoutes = require('./routes/user.routes.js');
 
 // Seguridad y parseo básico
 
@@ -35,6 +36,10 @@ app.use(
     saveUninitialized: false,
   }),
 );
+
+// Rutas principales
+
+app.use('/api/user', usersRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hello World!");
