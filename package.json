@@ -14,6 +14,6 @@
     "generate-docs": "npm run generate-docs --prefix backend"
   },
   "devDependencies": {
-    "concurrently": "^7.6.0"
+    "concurrently": "^10.1.0"
   }
 }
