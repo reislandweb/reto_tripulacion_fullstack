@@ -1,0 +1,12 @@
+# Ciberseguridad revisa y aprueba TODOS los cambios que llegan a main.
+# Es el mismo fichero en todos los repos. Con que apruebe uno de ciber basta.
+# IMPORTANTE: estos usuarios deben ser colaboradores del repo con permiso
+# Write (Settings > Collaborators), o GitHub los ignora.
+#
+# Equipo de Ciberseguridad:
+#   papaya1477, cyberSchnecke, SalvaGasco, spaniart, martinmuherr, yvaldivia-creator
+
+*          @papaya1477 @cyberSchnecke @SalvaGasco @spaniart @martinmuherr @yvaldivia-creator
+
+# Los ficheros de seguridad (pipeline, CODEOWNERS, plantillas) solo los toca ciber
+/.github/  @papaya1477 @cyberSchnecke @SalvaGasco @spaniart @martinmuherr @yvaldivia-creator
