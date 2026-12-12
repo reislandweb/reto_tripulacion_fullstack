@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hornet UI Preview</title>
+  <!-- preview.css = main.scss compilado (regenerar: ver README) -->
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div class="hs-dashboard">
+  <aside class="hs-dashboard__sidebar">
+    <div class="hs-dashboard__brand"><img src="../../src/assets/brand/logo.png" alt="Hornetsecurity"></div>
+    <ul class="hs-sidenav">
+      <li class="hs-sidenav__section">General</li>
+      <li><a class="hs-sidenav__link is-active" href="#">Resumen</a></li>
+      <li><a class="hs-sidenav__link" href="#">Amenazas</a></li>
+      <li><a class="hs-sidenav__link" href="#">Backups</a></li>
+      <li class="hs-sidenav__section">Cuenta</li>
+      <li><a class="hs-sidenav__link" href="#">Usuarios</a></li>
+      <li><a class="hs-sidenav__link" href="#">Ajustes</a></li>
+    </ul>
+  </aside>
+
+  <header class="hs-dashboard__topbar">
+    <strong>Dashboard</strong>
+    <div style="display:flex;gap:12px;align-items:center">
+      <input class="hs-input" placeholder="Buscar…" style="max-width:240px">
+      <a class="hs-btn" href="#">Nuevo informe</a>
+    </div>
+  </header>
+
+  <main class="hs-dashboard__main">
+    <div class="hs-dashboard__content">
+      <div class="hs-page-header">
+        <div><h1>Resumen de seguridad</h1><p>Últimos 30 días · actualizado hace 5 min</p></div>
+        <a class="hs-btn hs-btn--outline" href="#">Exportar</a>
+      </div>
+
+      <div class="hs-kpi-grid">
+        <div class="hs-kpi"><span class="hs-kpi__label">Emails analizados</span><span class="hs-kpi__value">1.284.903</span><span class="hs-kpi__delta is-up">▲ 4,2 %</span></div>
+        <div class="hs-kpi"><span class="hs-kpi__label">Amenazas bloqueadas</span><span class="hs-kpi__value">8.412</span><span class="hs-kpi__delta is-down">▼ 1,1 %</span></div>
+        <div class="hs-kpi"><span class="hs-kpi__label">Buzones protegidos</span><span class="hs-kpi__value">2.350</span><span class="hs-kpi__delta is-up">▲ 12</span></div>
+        <div class="hs-kpi"><span class="hs-kpi__label">Backup OK</span><span class="hs-kpi__value">99,8 %</span>
+          <div class="hs-progress"><div class="hs-progress__bar" style="width:99.8%"></div></div></div>
+      </div>
+
+      <section class="hs-panel">
+        <div class="hs-panel__header"><h2>Últimos incidentes</h2><span class="hs-badge">24 h</span></div>
+        <div class="hs-panel__body">
+          <div class="hs-table-wrap">
+            <table class="hs-table">
+              <thead><tr><th>Fecha</th><th>Tipo</th><th>Usuario</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>12/12 14:02</td><td>Phishing</td><td><a href="#">a.garcia</a></td><td><span class="hs-status hs-status--danger">Bloqueado</span></td></tr>
+                <tr><td>12/12 13:47</td><td>Malware</td><td><a href="#">l.perez</a></td><td><span class="hs-status hs-status--warning">Cuarentena</span></td></tr>
+                <tr><td>12/12 12:10</td><td>Spam</td><td><a href="#">m.ruiz</a></td><td><span class="hs-status hs-status--success">Resuelto</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="hs-grid hs-grid--max3">
+        <div class="hs-box"><h4>Box original</h4><p>Card .box de la web: regal-blue, borde azure, radio 4px.</p><a class="hs-readmore" href="#">Leer más</a></div>
+        <div class="hs-box hs-box--plans"><h4>Box plans</h4><p>Gradiente 4.</p><a class="hs-btn hs-btn--fill2" href="#">Fill 2</a></div>
+        <article class="hs-teaser"><div class="hs-teaser__inner"><div class="hs-teaser__head"><span class="hs-badge hs-badge--orange">Blog</span><span class="hs-teaser__info">12 dic 2026</span></div><h3 class="hs-teaser__title">Teaser de noticia</h3><p>Prussian-blue, radio 10px.</p></div></article>
+      </div>
+
+      <section class="hs-panel">
+        <div class="hs-panel__header"><h2>Formulario</h2></div>
+        <div class="hs-panel__body">
+          <div class="hs-field"><label class="hs-field__label">Nombre</label><input class="hs-input" value="Hornet"></div>
+          <div class="hs-field"><label class="hs-field__label">Plan</label><select class="hs-select"><option>365 Total Protection</option></select></div>
+          <label class="hs-checkbox"><input type="checkbox" checked> Notificaciones</label>
+          <div style="display:flex;gap:20px;margin-top:20px;flex-wrap:wrap">
+            <a class="hs-btn" href="#">Primario</a><a class="hs-btn hs-btn--outline" href="#">Outline</a><a class="hs-btn hs-btn--ghost" href="#">Ghost</a><a class="hs-btn hs-btn--cta-green" href="#">CTA verde</a>
+          </div>
+        </div>
+      </section>
+      <h2>Heading 2 en mayúsculas</h2>
+    </div>
+  </main>
+</div>
+</body>
+</html>
