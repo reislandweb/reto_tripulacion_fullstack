@@ -1,0 +1,85 @@
+@use '../../styles/hornet/abstracts' as hs;
+
+.hs-login {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: hs.$gu3 hs.$page-space-mobile;
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(hs.$color-azure-blue, 0.18), transparent 34%),
+    hs.$gradient-1;
+
+  &__card {
+    position: relative;
+    width: min(100%, 460px);
+    padding: hs.$gu3 hs.$gu2;
+    overflow: hidden;
+    @include hs.surface(hs.$color-regal-blue, hs.$color-azure-blue, hs.$radius-lg);
+    box-shadow: hs.$shadow-deep;
+  }
+
+  &__card::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: hs.$gradient-blue-green;
+    content: '';
+  }
+
+  &__logo {
+    display: block;
+    width: 168px;
+    max-height: 78px;
+    margin: 0 auto hs.$gu3;
+    object-fit: contain;
+  }
+
+  &__intro { margin-bottom: hs.$gu3; text-align: center; }
+
+  &__eyebrow {
+    margin: 0 0 8px;
+    color: hs.$color-azure-blue;
+    font-size: hs.$font-size-small;
+    font-weight: hs.$font-weight-semibold;
+    letter-spacing: 0.12em;
+  }
+
+  h1 {
+    margin: 0 0 hs.$gu1;
+    color: hs.$color-white;
+    font-size: hs.$font-size-h3;
+    font-weight: hs.$font-weight-medium;
+  }
+
+  &__description {
+    margin: 0;
+    color: hs.$text-muted;
+    font-size: hs.$font-size-caption;
+  }
+
+  &__form { display: flex; flex-direction: column; }
+  .hs-field { margin-bottom: hs.$gu2; }
+  .hs-field__label { font-size: hs.$font-size-caption; }
+  .hs-input { box-sizing: border-box; min-height: 48px; }
+
+  &__submit { width: 100%; margin-top: hs.$gu1; }
+
+  &__tagline {
+    margin: hs.$gu3 0 0;
+    padding-top: hs.$gu2;
+    border-top: 1px solid hs.$divider-color-soft;
+    color: hs.$text-subtle;
+    font-size: hs.$font-size-small;
+    text-align: center;
+  }
+
+  @include hs.mq(sm) {
+    padding-inline: hs.$page-space-tablet;
+
+    &__card { padding: hs.$gu4 hs.$gu3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &, * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  }
+}

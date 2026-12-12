@@ -1,0 +1,140 @@
+@use '../abstracts' as *;
+
+// Barra superior (header-top): prussian-blue, 50px, links 16px
+.hs-topbar {
+  background-color: $color-prussian-blue;
+
+  &__inner {
+    @include container;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 25px;
+    min-height: $header-top-min-height;
+    font-size: $font-size-nav-top;
+  }
+
+  a { display: block; line-height: 28px; color: $color-white; text-decoration: none; }
+  a:hover { color: $color-azure-blue; }
+}
+
+// Cabecera principal (header-main): midnight-blue + nav 20px
+.hs-header {
+  background-color: $color-midnight-blue;
+
+  &--sticky {
+    position: sticky;
+    top: 0;
+    z-index: $z-primenav;
+    box-shadow: $shadow-header;
+  }
+
+  &__inner {
+    @include container;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $gu2;
+    padding-block: $gu2;
+  }
+
+  &__logo img { display: block; max-width: 128px; }
+}
+
+.hs-nav {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__link {
+    display: block;
+    height: 40px;
+    padding: 0 12px;
+    color: $color-white;
+    font-size: $font-size-nav-primary;
+    line-height: 40px;
+    text-decoration: none;
+
+    &:hover, &:focus, &.is-active { color: $color-azure-blue; text-decoration: none; }
+  }
+}
+
+// Panel desplegable (megamenú)
+.hs-dropdown {
+  padding: $gu2;
+  border-radius: $radius-xl;
+  background: $gradient-megamenu;
+  box-shadow: $shadow-megamenu;
+  z-index: $z-popover;
+
+  &__title {
+    margin: 0 0 $gu2;
+    padding-bottom: 6px;
+    border-bottom: $border-width solid $color-azure-blue;
+    font-size: 16px;
+    text-transform: uppercase;
+  }
+  &__link {
+    display: block;
+    padding: 6px 0 4px;
+    color: $color-white;
+    font-size: $font-size-meta;
+    &:hover { color: $color-azure-blue; text-decoration: none; }
+  }
+  &__desc { color: $text-subtle; font-size: $font-size-xs; line-height: 1.4; }
+}
+
+// Breadcrumb (regal-blue, 18px/22px, mín. 50px)
+.hs-breadcrumb {
+  background-color: $color-regal-blue;
+  > * {
+    @include container;
+    display: block;
+    min-height: 50px;
+    padding-block: 12px;
+    font-size: 18px;
+    font-weight: $font-weight-light;
+    line-height: 22px;
+  }
+  a, span { color: $color-azure-blue; }
+}
+
+// Paginación
+.hs-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: $gu3;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $gu3;
+    height: $gu3;
+    border: $border-width solid $color-azure-blue;
+    border-radius: $radius-sm;
+    color: $color-azure-blue;
+    text-decoration: none;
+
+    &.is-current { border-color: $color-white; color: $color-white; }
+  }
+}
+
+// Hamburguesa
+.hs-hamburger {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: $border-width solid $color-azure-blue;
+  border-radius: $radius-sm;
+  background: transparent;
+  cursor: pointer;
+
+  &[aria-expanded='true'] { background: $color-azure-blue; }
+  span { display: block; width: 25px; height: 2px; margin: 4px auto; background: $color-white; }
+}
