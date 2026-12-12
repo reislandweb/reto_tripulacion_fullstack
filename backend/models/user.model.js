@@ -53,6 +53,7 @@ const getAllUsers = async () => {
 
 // Actualizamos a traves del email
 const updateUserProfile = async (username, password, email) => {
+    // const { username, password, email} = entry;
     let client, updateUser
     try {
         client = await pool.connect();
@@ -62,12 +63,12 @@ const updateUserProfile = async (username, password, email) => {
     } finally {
         client?.release();
     }
-    return updateUser.rows[0];
+    return updateUser.rows;
 }
 // const updateUser = {
-//     username:'ejemplo2444',
-//     email:'ejemplo2@gmail.com',
-//     password: 123456
+//     "username":"ejemplo2444",
+//     "email":"ejemplo2@gmail.com",
+//     "password": 123456
 // }
 // updateUserProfile(updateUser).then(data=>console.log(data));
 
