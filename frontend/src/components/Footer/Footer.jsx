@@ -1,7 +1,12 @@
+import "./footer.scss";
+
 export default function Footer() {
   return (
-    <>
-    Aquí irá el FOOTER
-    </>
+    <footer className="hs-app-footer">
+      <div className="hs-app-footer__inner">
+        <p>Hornetsecurity <span aria-hidden="true">·</span> Aplicación interna</p>
+        <p className="hs-app-footer__note">Plataforma corporativa</p>
+      </div>
+    </footer>
   );
 }

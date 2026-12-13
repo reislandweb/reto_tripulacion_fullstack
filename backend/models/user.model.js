@@ -87,10 +87,31 @@ const deleteUser = async (email) => {
 }
 // deleteUser('ejemplo2@gmail.com').then(data=>console.log(data));
 
+//YUSS
+const findUserById = async (id) => {
+    let client;
+
+    try {
+        client = await pool.connect();
+
+        const result = await client.query(
+            queries.findUserById,
+            [id]
+        );
+
+        return result.rows[0];
+
+    } finally {
+        client?.release();
+    }
+};
+
+
 module.exports = {
     createUser,
     findUserByEmail,
     getAllUsers,
     updateUserProfile,
     deleteUser,
-}
+    findUserById
+};

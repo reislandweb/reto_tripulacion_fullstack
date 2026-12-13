@@ -3,21 +3,23 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
-
+const session = require("express-session");
+const { formatUrl } = require("./helpers/formatUrl.js");
 
 // Middlewares
 
 // Rutas del proyecto
-const usersRoutes = require('./routes/user.routes.js');
+const usersRoutes = require("./routes/user.routes.js");
 
 // Seguridad y parseo básico
 
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: formatUrl(),
     credentials: true,
   }),
 );
@@ -31,6 +33,6 @@ app.use(morgan("dev"));
 
 // Rutas principales
 
-app.use('/api/user', usersRoutes);
+app.use("/api/user", usersRoutes);
 
 module.exports = app;
