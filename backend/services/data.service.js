@@ -1,5 +1,5 @@
 const mockData = require("./datosFicticios.json");
-const { saveCache } = require("../models/cache.model.js");
+const { saveCache, getCache } = require("../models/cache.model.js");
 
 const TIMEOUT_MS = 5000;
 
@@ -22,6 +22,16 @@ const getData = async () => {
     return { data, isFallback: false, updatedAt: new Date().toISOString() };
   } catch (err) {
     console.error("Data API error:", err.message);
+    const cache = await getCache().catch((err) =>
+      console.error("Cache error:", err.message),
+    );
+    if (cache) {
+      return {
+        data: cache.data,
+        isFallback: true,
+        updatedAt: cache.updated_at.toISOString(),
+      };
+    }
     return {
       data: mockData,
       isFallback: true,

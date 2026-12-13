@@ -5,4 +5,9 @@ const saveCache = async (data) => {
   await pool.query(queries.saveCache, [JSON.stringify(data)]);
 };
 
-module.exports = { saveCache };
+const getCache = async () => {
+  const result = await pool.query(queries.getCache);
+  return result.rows[0];
+};
+
+module.exports = { saveCache, getCache };
