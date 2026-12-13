@@ -83,16 +83,6 @@ const signupValidation = [
 
             return true;
         }),
-
-    body("confirmPassword")
-        .notEmpty().withMessage("Debes confirmar la contraseña")
-        .custom((value, { req }) => {
-            if (value !== req.body.password) {
-                throw new Error("Las contraseñas no coinciden");
-            }
-            return true;
-        }),
-
     // En registro público bloqueamos o restringimos explícitamente role para evitar escalada de privilegios
     body("role")
         .optional()
@@ -112,7 +102,6 @@ const loginValidation = [
         .notEmpty().withMessage("La contraseña es obligatoria")
         .isLength({ max: 128 }).withMessage("Contraseña no válida"),
 
-    handleValidationErrors,
 ];
 
 const validateEmail = [
