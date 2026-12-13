@@ -31,7 +31,15 @@ const queries = {
     deleteUser: `
         DELETE FROM users
         WHERE email = $1
-    `
+    `,
+
+    
+    //YUSS
+     findUserById: `
+    SELECT users_id, username, email, role
+    FROM users
+    WHERE users_id = $1
+`
 };
 
 module.exports = queries;
