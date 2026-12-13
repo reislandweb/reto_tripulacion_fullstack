@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
-const session = require("express-session");
+
 
 // Middlewares
 
@@ -28,14 +28,6 @@ app.use(cookieParser());
 
 // 2. Logs
 app.use(morgan("dev"));
-
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || process.env.JWT_SECRET,
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
 
 // Rutas principales
 
