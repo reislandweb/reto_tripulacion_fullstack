@@ -3,11 +3,30 @@ const router = exprees.Router();
 
 const {
     postCreateUser,
-    getFindUser
+    getFindUser,
+    putUpdateUser,
+    removeUser,
+    register,
+    login,
+    logoutUser
 } = require('../controller/user.controller.js');
+const { signupValidation,
+    loginValidation,
+    validateEmail,
+    validateUpdateUser
+} = require('../validation/user.validation.js');
+const runValidation = require('../middlewares/runValidation.js');
+const userMiddleware = require('../middlewares/user.middleware.js');
 
 router.post('/', postCreateUser);
 router.get('/', getFindUser);
+router.put('/', userMiddleware, validateUpdateUser, runValidation, putUpdateUser);
+router.delete('/:email', userMiddleware,validateEmail, runValidation, removeUser);
+
+router.post('/signup', signupValidation, runValidation, register);
+router.post('/login', loginValidation, runValidation, login);
+router.get('/logout', logoutUser);
+
 
 
 module.exports = router;
