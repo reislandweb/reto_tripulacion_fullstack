@@ -144,6 +144,13 @@ const cookieOptions = {
     maxAge: 60 * 60 * 1000 // 1h
 }
 
+const getCurrentUser = (req, res) => {
+  return res.status(200).json({
+    authenticated: true,
+    user: req.user
+  });
+};
+
 module.exports = {
     postCreateUser,
     getFindUser,
@@ -151,5 +158,6 @@ module.exports = {
     removeUser,
     register,
     login,
-    logoutUser
+    logoutUser,
+    getCurrentUser
 }
