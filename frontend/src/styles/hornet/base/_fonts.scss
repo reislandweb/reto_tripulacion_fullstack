@@ -1,0 +1,21 @@
+@use '../abstracts' as *;
+
+// Bai Jamjuree (archivos originales descargados de la web en src/assets/fonts)
+// Fallback: Google Fonts "Bai Jamjuree" (misma familia, licencia OFL).
+$_faces: (
+  300: 'BaiJamjuree-Light',
+  400: 'BaiJamjuree-Regular',
+  500: 'BaiJamjuree-Medium',
+  600: 'BaiJamjuree-SemiBold',
+  800: 'BaiJamjuree-Bold',
+);
+
+@each $weight, $file in $_faces {
+  @font-face {
+    font-family: 'BaiJamjuree';
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('#{$font-path}/#{$file}.woff2') format('woff2');
+  }
+}

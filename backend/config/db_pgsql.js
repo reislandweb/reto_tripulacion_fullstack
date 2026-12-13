@@ -8,7 +8,8 @@ const pool = new Pool({
     database: process.env.PG_DATABASE,
     user: process.env.PG_USER,
     password: process.env.PG_PASSWORD,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 5000
 });
 
 const prueba = async () => {
@@ -21,6 +22,7 @@ const prueba = async () => {
     client.release();
 }
 
-prueba();
+prueba().catch((err) => console.error("Database error:", err));
+pool.on("error", (err) => console.error("Database error:", err.message));
 
 module.exports = pool;

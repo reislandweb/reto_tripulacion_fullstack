@@ -1,0 +1,70 @@
+@use '../abstracts' as *;
+
+// [derivado] La home no expone inputs con estilo propio; se construyen con
+// tokens originales: fondo prussian-blue, borde azure-blue, radio 5px,
+// focus outline amarillo (igual que los botones de la web).
+.hs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: $gu2;
+
+  &__label { font-size: $font-size-caption; font-weight: $font-weight-medium; }
+  &__hint  { color: $text-muted; font-size: $font-size-small; }
+  &__error { color: $color-dark-pink; font-size: $font-size-small; }
+}
+
+.hs-input,
+.hs-select,
+.hs-textarea {
+  width: 100%;
+  padding: $gu1 14px;
+  border: $border-width solid rgba($color-azure-blue, 0.5);
+  border-radius: $radius-sm;
+  background-color: $color-prussian-blue;
+  color: $color-white;
+  font-weight: $font-weight-light;
+  transition: $transition-base;
+
+  &::placeholder { color: $text-subtle; }
+  &:hover { border-color: $color-azure-blue; }
+  &:focus { outline: 1px dotted $color-yellow; border-color: $color-azure-blue; }
+  &:disabled { opacity: 0.3; }
+
+  &.is-invalid { border-color: $color-dark-pink; }
+}
+
+.hs-select option { background-color: $color-prussian-blue; color: $color-white; }
+
+.hs-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: $gu1;
+  cursor: pointer;
+
+  input { width: 18px; height: 18px; accent-color: $color-azure-blue; }
+}
+
+.hs-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  appearance: none;
+  border-radius: $radius-pill;
+  background: $color-regal-blue;
+  border: $border-width solid $color-azure-blue;
+  cursor: pointer;
+  transition: $transition-base;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: $color-white;
+    transition: $transition-fast;
+  }
+  &:checked { background: $color-azure-blue; }
+  &:checked::after { transform: translateX(20px); }
+}

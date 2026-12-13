@@ -1,0 +1,128 @@
+@use '../abstracts' as *;
+
+// .hs-box — réplica de `.box` (card principal de la web)
+.hs-box {
+  @include surface($color-regal-blue, $color-azure-blue, $radius-xs);
+  padding: $gu2;
+  box-shadow: $shadow-box;
+
+  h1, h2, h3, h4, h5, h6 { margin-bottom: $gu1; }
+
+  &--no-border { border-color: $color-regal-blue; }
+
+  // `.box.is-style-plans`
+  &--plans {
+    border: 0;
+    border-radius: $radius-2xl;
+    background: $gradient-4;
+  }
+}
+
+// .hs-teaser — réplica de `.teaser` (cards de blog/noticias)
+.hs-teaser {
+  display: block;
+  overflow: hidden;
+  padding: $gu1;
+  border: $border-width solid $color-prussian-blue;
+  border-radius: $radius-lg;
+  background-color: $color-prussian-blue;
+  text-decoration: none;
+
+  &:focus-within { border-color: $color-azure-blue; }
+
+  &__media {
+    overflow: hidden;
+    border-radius: $radius-lg;
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: $transition-image;
+    }
+    &:hover img { transform: scale(1.1); }
+  }
+
+  &__inner { flex: 1; padding: $gu1; > :last-child { margin-bottom: 0; } }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: $gu1;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-regular;
+  }
+
+  &__info { color: $color-azure-blue; font-size: $font-size-caption; font-weight: $font-weight-regular; }
+  &__title { font-size: $font-size-h4; }
+}
+
+// .hs-featured — réplica de `.featured` (bloque imagen + texto)
+.hs-featured {
+  display: flex;
+  flex-flow: column;
+  gap: $gu4;
+  border: $border-width solid $color-azure-blue;
+  border-radius: $radius-lg;
+  background-color: $color-regal-blue;
+
+  @include mq(md) { flex-flow: row; }
+
+  &__media {
+    margin: 0;
+    aspect-ratio: 1 / 1;
+    @include mq(md) { width: 50%; }
+    img {
+      display: block; width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: $radius-lg $radius-lg 0 0;
+      @include mq(md) { border-radius: $radius-lg 0 0 $radius-lg; }
+    }
+  }
+
+  &__content {
+    padding: 0 $gu4 $gu4;
+    @include mq(md) { width: 50%; padding: $gu4 $gu4 $gu4 0; }
+    p { @include line-clamp(3); @include mq(lg) { -webkit-line-clamp: 8; line-clamp: 8; } }
+  }
+}
+
+// .hs-ibox — tarjetas redondeadas de planes
+.hs-ibox {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  padding: 16px;
+  border-radius: $radius-3xl;
+  background-color: $color-ibox-plan1;
+
+  p { max-width: 90%; font-size: $font-size-caption; text-align: center; }
+
+  &--plan2 { background-color: $color-ibox-plan2; }
+  &--plan3 { background-color: $color-ibox-plan3; }
+  &--plan4 { background-color: $color-ibox-plan4; }
+}
+
+// Banner con borde (.is-style-banner)
+.hs-banner {
+  border: $border-width solid $color-azure-blue;
+  border-radius: $radius-lg;
+}
+
+// Badges (.format-badge-1 / -2)
+.hs-badge {
+  display: inline-block;
+  padding: 0 $gu1;
+  border-radius: $radius-badge;
+  background: $color-azure-blue;
+  color: $color-white;
+  font-size: $font-size-meta;
+
+  &--orange  { background: $color-blaze-orange; }
+  &--green   { background: $color-mountain-meadow; color: $color-midnight-blue; }
+  &--brand   { background: $color-hornet-green; color: $color-midnight-blue; }
+  &--pink    { background: $color-dark-pink; }
+  &--warning { background: $color-light-orange; color: $color-midnight-blue; }
+}
