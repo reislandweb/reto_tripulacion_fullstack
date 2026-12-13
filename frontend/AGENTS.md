@@ -1,4 +1,4 @@
-# AGENTS.md — Frontend
+****# AGENTS.md — Frontend
 
 ## Rol: diseñador/a de interfaz de la aplicación interna
 
