@@ -81,7 +81,7 @@ const register = async (req, res) => {
         if(existsUser) return res.status(400).json({ message: 'Ya existe una cuenta asociada a este correo electrónico. ¿Quieres iniciar sesión?'});
 
         //Proteger contraseña
-        const saltPassword = await bcrypt.genSalt(10);
+        const saltPassword = await bcrypt.genSalt(12);
         const hashedPassword = await bcrypt.hash(password, saltPassword);
 
         const newRegister = await users.createUser( username, email, hashedPassword);
