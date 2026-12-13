@@ -101,50 +101,110 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     const { email, password } = req.body;
-    if (!email || !password ) return res.status(400).json({ message: 'Todos los campos son obligatorios'});
+
+    if (!email || !password) {
+        return res.status(400).json({
+            message: 'Todos los campos son obligatorios'
+        });
+    }
+
     try {
         const user = await users.findUserByEmail(email);
-        console.log(`ESTOY AQUI ${user}`)
-        const isPasswordValid = user && user.password 
-            ? await bcrypt.compare(password, user.password) 
-            : false;
-        console.log(`ESTOY AQUI4444444 ${isPasswordValid}`)
-        if(!isPasswordValid) return res.status(401).json({ message: 'Correo electronico o contraseña incorrectos' })
 
-        //Firmamos el JWT
+        const isPasswordValid = user && user.password
+            ? await bcrypt.compare(password, user.password)
+            : false;
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                message: 'Correo electrónico o contraseña incorrectos'
+            });
+        }
+
+        // Generar JWT
         const token = jwt.sign(
-            { id: user.users_id, role: user.role },
+            {
+                id: user.users_id,
+                role: user.role
+            },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            {
+                expiresIn: '1h'
+            }
         );
 
+        // Crear cookie HttpOnly
         res.cookie('token', token, cookieOptions);
 
         return res.status(200).json({
-            message: 'Inicio de sesion exitoso',
-            data: user
-        })
+            message: 'Inicio de sesión exitoso',
+            data: {
+                id: user.users_id,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            }
+        });
+
     } catch (error) {
-    console.error('Error en el registro:', error);
-    return res.status(500).json({ message: 'Error interno en el registro' });
-  }
-}
+        console.error('Error en el login:', error);
+
+        return res.status(500).json({
+            message: 'Error interno en el login'
+        });
+    }
+};
 
 const logoutUser = (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        secure: process.env.NODE_ENV,
-        sameSite: 'lax'
+        secure: process.env.NODE_ENV === "production",
+        sameSite: 'lax',
+        path: '/'
     });
-    res.status(200).json({ message: "Sesion cerrada correctamente" })
-}
+
+    return res.status(200).json({
+        message: "Sesión cerrada correctamente"
+    });
+};
 
 const cookieOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV,
+    secure: process.env.NODE_ENV === "production",
     sameSite: 'lax',
-    maxAge: 60 * 60 * 1000 // 1h
-}
+    path: '/',
+    maxAge: 60 * 60 * 1000
+};
+
+//YUSS
+const getCurrentUser = async (req, res) => {
+    try {
+        const user = await users.findUserById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "Usuario no encontrado"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Sesión válida",
+            data: {
+                id: user.users_id,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        console.error("Error obteniendo usuario:", error);
+
+        return res.status(500).json({
+            message: "Error interno del servidor"
+        });
+    }
+};
 
 module.exports = {
     postCreateUser,
@@ -153,5 +213,6 @@ module.exports = {
     removeUser,
     register,
     login,
-    logoutUser
+    logoutUser,
+    getCurrentUser
 }
