@@ -1,6 +1,5 @@
 const exprees = require('express');
 const router = exprees.Router();
-
 const {
     postCreateUser,
     getFindUser,
@@ -8,7 +7,8 @@ const {
     removeUser,
     register,
     login,
-    logoutUser
+    logoutUser,
+    getCurrentUser
 } = require('../controller/user.controller.js');
 const { signupValidation,
     loginValidation,
@@ -17,15 +17,20 @@ const { signupValidation,
 } = require('../validation/user.validation.js');
 const runValidation = require('../middlewares/runValidation.js');
 const userMiddleware = require('../middlewares/user.middleware.js');
+const loginLimiter = require('../middlewares/rateLimit.middleware.js');
 
+// Descomentar cuando exista formulario de registro + panel admin
 // router.post('/', postCreateUser);
 // router.get('/', getFindUser);
 // router.put('/', userMiddleware, validateUpdateUser, runValidation, putUpdateUser);
 // router.delete('/:email', userMiddleware,validateEmail, runValidation, removeUser);
+router.post('/signup', signupValidation, runValidation, register);
 
-// router.post('/signup', signupValidation, runValidation, register);
-router.post('/login', loginValidation, runValidation, login);
+
+router.post('/login', loginLimiter, loginValidation, runValidation, login);
 router.get('/logout', logoutUser);
+// Comprueba el usuario autenticado mediante la cookie JWT
+router.get('/me', userMiddleware, getCurrentUser);
 
 
 
