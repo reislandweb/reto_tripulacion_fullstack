@@ -14,6 +14,7 @@ Proyecto del Desafío de Tripulaciones (The Bridge, diciembre de 2026), vertical
       - [Commits: Conventional Commits](#commits-conventional-commits)
       - [Pull requests](#pull-requests)
       - [Merges: siempre con `--no-ff`](#merges-siempre-con---no-ff)
+    - [Testing (`tests/user.test.js`)](#testing-testsusertestjs)
 - [Reto Tripulación Fullstack](#reto-tripulación-fullstack)
   - [Criterios de interfaz](#criterios-de-interfaz)
 
