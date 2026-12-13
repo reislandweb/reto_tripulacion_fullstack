@@ -1,5 +1,6 @@
 import { useState } from "react";
 import  { login }  from '../../services/auth.service'
+import "./login.scss";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -19,36 +20,61 @@ const handleLogin = async (e) => {
 };
 
   return (
-    <>
-      <img src="logo_stacked_color.png" alt="Logo de la marca" />
+    <main className="hs-login">
+      <div className="hs-login__layout">
+        <section className="hs-login__story" aria-label="Hornetsecurity">
+          <div className="hs-login__ambient" aria-hidden="true"><i /><i /><i /><span /></div>
+          <div className="hs-login__story-content">
+            <p className="hs-login__eyebrow">Plataforma interna · Departamento comercial</p>
+          </div>
+          <div className="hs-login__visual" aria-hidden="true">
+            <img src="/logo_stacked_color.png" alt="" />
+          </div>
+          <div className="hs-login__assurance"><span className="hs-login__assurance-icon" aria-hidden="true">✓</span><span><strong>Cuenta corporativa</strong><small>Solo para personal autorizado</small></span><i className="hs-status hs-status--success" aria-label="Acceso interno" /></div>
+        </section>
 
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>Email</label>
-          <input
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Introduce tu email"
-            required
-          />
-        </div>
+        <section className="hs-login__panel" aria-labelledby="login-title">
+          <div className="hs-login__card">
+            <div className="hs-login__mobile-brand"><img src="/logo_stacked_color.png" alt="Hornetsecurity" /></div>
+            <div className="hs-login__intro">
+              <h1 id="login-title">Iniciar sesión</h1>
+              <p className="hs-login__description">Introduce tu correo y contraseña.</p>
+            </div>
 
-        <div>
-          <label>Contraseña</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Introduce tu contraseña"
-            required
-          />
-        </div>
+            <form className="hs-login__form" onSubmit={handleLogin}>
+              <div className="hs-field">
+                <label className="hs-field__label" htmlFor="login-email">Correo electrónico</label>
+                <input
+                  className="hs-input"
+                  id="login-email"
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="correo@empresa.com"
+                  required
+                />
+              </div>
 
-        <button type="submit">Entrar</button>
-      </form>
+              <div className="hs-field">
+                <label className="hs-field__label" htmlFor="login-password">Contraseña</label>
+                <input
+                  className="hs-input"
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Introduce tu contraseña"
+                  required
+                />
+              </div>
 
-      <p>«Global Threats require Global Protection.»</p>
-    </>
+              <button className="hs-btn hs-btn--fill hs-login__submit" type="submit">Entrar</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

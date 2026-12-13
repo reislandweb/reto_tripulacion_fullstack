@@ -5,13 +5,17 @@ Proyecto del Desafío de Tripulaciones (The Bridge, diciembre de 2026), vertical
 
 ## Índice
 
-- [Metodología](#metodología)
-  - [Spec Driven Development](#spec-driven-development)
-  - [Git](#git)
-    - [Ramas](#ramas)
-    - [Commits: Conventional Commits](#commits-conventional-commits)
-    - [Pull requests](#pull-requests)
-    - [Merges: siempre con `--no-ff`](#merges-siempre-con---no-ff)
+- [Hornetsecurity App](#hornetsecurity-app)
+  - [Índice](#índice)
+  - [Metodología](#metodología)
+    - [Spec Driven Development](#spec-driven-development)
+    - [Git](#git)
+      - [Ramas](#ramas)
+      - [Commits: Conventional Commits](#commits-conventional-commits)
+      - [Pull requests](#pull-requests)
+      - [Merges: siempre con `--no-ff`](#merges-siempre-con---no-ff)
+- [Reto Tripulación Fullstack](#reto-tripulación-fullstack)
+  - [Criterios de interfaz](#criterios-de-interfaz)
 
 ## Metodología
 
@@ -90,3 +94,16 @@ docs(specs): añadir criterios de aceptación de F-04
 - **Para actualizar tu `develop`** se usa lo contrario, `git pull --ff-only`. Ahí solo descargas lo que ya está en GitHub, y un commit de merge sería ruido.
 
 <p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+# Reto Tripulación Fullstack
+
+Aplicación interna para el trabajo diario de los empleados.
+
+## Criterios de interfaz
+
+- El acceso está pensado para que un empleado inicie sesión y empiece su jornada.
+- Diseñar pantallas de trabajo internas, no páginas comerciales ni de captación.
+- No añadir publicidad, mensajes de venta, claims promocionales ni explicaciones promocionales del producto.
+- Mantener una interfaz moderna, oscura, sobria y funcional, usando la identidad Hornetsecurity con moderación.
+- Priorizar navegación clara, lectura rápida, accesibilidad y textos directos sobre adornos o contenido de marketing.
+
+Las instrucciones visuales para cambios del frontend están en [`frontend/AGENTS.md`](frontend/AGENTS.md).

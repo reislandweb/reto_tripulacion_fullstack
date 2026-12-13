@@ -1,0 +1,49 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// Custom properties en runtime (útiles para componentes JS / charts)
+:root {
+  // Colores
+  --hs-midnight-blue: #{$color-midnight-blue};
+  --hs-blue-whale: #{$color-blue-whale};
+  --hs-prussian-blue: #{$color-prussian-blue};
+  --hs-regal-blue: #{$color-regal-blue};
+  --hs-azure-bluish-cyan: #{$color-azure-bluish-cyan};
+  --hs-azure-blue: #{$color-azure-blue};
+  --hs-hornet-green: #{$color-hornet-green};
+  --hs-mountain-meadow: #{$color-mountain-meadow};
+  --hs-blaze-orange: #{$color-blaze-orange};
+  --hs-light-orange: #{$color-light-orange};
+  --hs-yellow: #{$color-yellow};
+  --hs-dark-pink: #{$color-dark-pink};
+  --hs-white: #{$color-white};
+
+  // Gradientes
+  --hs-gradient-1: #{$gradient-1};
+  --hs-gradient-2: #{$gradient-2};
+  --hs-gradient-3: #{$gradient-3};
+  --hs-gradient-4: #{$gradient-4};
+  --hs-gradient-megamenu: #{$gradient-megamenu};
+
+  // Tipografía
+  --hs-h1: #{$font-size-h1};
+  --hs-h2: #{$font-size-h2};
+  --hs-h3: #{$font-size-h3};
+  --hs-h4: #{$font-size-h4};
+  --hs-h5: #{$font-size-h5};
+  --hs-h6: #{$font-size-h6};
+
+  // Espaciado responsive
+  --hs-page-space: #{$page-space-mobile};
+  --hs-section-gap: #{$section-gap-mobile};
+  --hs-section-narrow-gap: #{$section-narrow-gap-mobile};
+  --hs-grid-gap: #{$grid-gap};
+
+  @include mq(md) {
+    --hs-page-space: #{$page-space-tablet};
+  }
+  @include mq(xl) {
+    --hs-section-gap: #{$section-gap-desktop};
+    --hs-section-narrow-gap: #{$section-narrow-gap-desktop};
+  }
+}
