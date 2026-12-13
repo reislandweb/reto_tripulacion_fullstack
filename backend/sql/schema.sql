@@ -20,4 +20,11 @@ VALUES (
   'admin@ejemplo.com',
   '123456',
   'user'
-)
+);
+
+-- Última respuesta buena de la API de Data (D-02). Siempre tiene una sola fila.
+CREATE TABLE IF NOT EXISTS cache (
+    id INTEGER PRIMARY KEY,
+    data JSONB NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
