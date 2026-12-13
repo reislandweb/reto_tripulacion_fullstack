@@ -31,14 +31,6 @@ app.use(cookieParser());
 // 2. Logs
 app.use(morgan("dev"));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || process.env.JWT_SECRET,
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
-
 // Rutas principales
 
 app.use("/api/user", usersRoutes);

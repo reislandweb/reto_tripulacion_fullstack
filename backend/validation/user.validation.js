@@ -147,7 +147,6 @@ const loginValidation = [
     .isLength({ max: 128 })
     .withMessage("Contraseña no válida"),
 
-  //handleValidationErrors,
 ];
 
 const validateEmail = [
