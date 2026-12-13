@@ -104,11 +104,9 @@ const login = async (req, res) => {
     if (!email || !password ) return res.status(400).json({ message: 'Todos los campos son obligatorios'});
     try {
         const user = await users.findUserByEmail(email);
-        console.log(`ESTOY AQUI ${user}`)
         const isPasswordValid = user && user.password 
             ? await bcrypt.compare(password, user.password) 
             : false;
-        console.log(`ESTOY AQUI4444444 ${isPasswordValid}`)
         if(!isPasswordValid) return res.status(401).json({ message: 'Correo electronico o contraseña incorrectos' })
 
         //Firmamos el JWT
