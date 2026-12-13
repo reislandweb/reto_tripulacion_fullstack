@@ -1,0 +1,68 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// .hs-btn               → naranja (blaze-orange → light-orange), igual que la web
+// .hs-btn--fill2 / --fill3 / --fill-x1 / --fill-x2
+// .hs-btn--outline      → azure-blue, borde 2px
+// .hs-btn--outline2     → dark-pink
+// .hs-btn--ghost        → borde 1px azure, radio 5px (botón "partner"/paginación)
+// .hs-btn--cta-green    → CTA verde del megamenú (uppercase, radio 6px)
+.hs-btn {
+  @include button-base;
+  @include button-fill($color-blaze-orange, $color-light-orange);
+
+  @each $name, $c in $button-variants {
+    @if $name != 'fill' {
+      &--#{$name} { @include button-fill(map.get($c, base), map.get($c, hover)); }
+    }
+  }
+
+  &--outline  { @include button-outline($color-azure-blue); }
+  &--outline2 { @include button-outline($color-dark-pink); }
+
+  &--ghost {
+    background: transparent;
+    border: $border-width solid $color-azure-blue;
+    border-radius: $radius-sm;
+    color: $color-azure-blue;
+    font-size: $font-size-nav-top;
+    &:hover { background-color: $color-azure-blue; color: $color-white; }
+  }
+
+  &--cta-green {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: $radius-md;
+    background: $color-hornet-green;
+    color: $color-midnight-blue;
+    font-size: 13px;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    &:hover { background: $color-hornet-green; filter: brightness(1.08); }
+  }
+
+  &--block { display: block; width: 100%; }
+  &--sm { padding: 6px 16px; font-size: $font-size-meta; }
+}
+
+// Link "Leer más" naranja con flecha animada
+.hs-readmore {
+  position: relative;
+  color: $color-blaze-orange;
+  font-size: $font-size-nav-top;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+
+  &::after {
+    content: '›';
+    position: absolute;
+    right: -12px;
+    top: -0.1em;
+  }
+  &:hover { text-decoration: underline; }
+  &:hover::after { animation: hs-goright 1s ease-in infinite alternate-reverse; }
+}
+
+@keyframes hs-goright { from { right: -10px; } to { right: -15px; } }
