@@ -6,6 +6,10 @@ const queries = {
     ON CONFLICT (id) DO UPDATE
     SET data = EXCLUDED.data, updated_at = NOW()
   `,
+  // Lee la última respuesta guardada.
+  getCache: `
+    SELECT data, updated_at FROM cache WHERE id = 1
+  `,
 };
 
 module.exports = queries;
