@@ -1,4 +1,5 @@
 const mockData = require("./datosFicticios.json");
+const { saveCache } = require("../models/cache.model.js");
 
 const TIMEOUT_MS = 5000;
 
@@ -8,13 +9,16 @@ const fetchFromApi = async () => {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`status ${response.status}`);
-  return response.json();
+  const data = await response.json();
+  if (!Array.isArray(data.empresas)) throw new Error("unexpected format");
+  return data;
 };
 
 // Única puerta de entrada a los datos de Data (D-02)
 const getData = async () => {
   try {
     const data = await fetchFromApi();
+    saveCache(data).catch((err) => console.error("Cache error:", err.message));
     return { data, isFallback: false, updatedAt: new Date().toISOString() };
   } catch (err) {
     console.error("Data API error:", err.message);
