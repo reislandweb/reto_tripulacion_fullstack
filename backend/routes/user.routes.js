@@ -18,12 +18,12 @@ const { signupValidation,
 const runValidation = require('../middlewares/runValidation.js');
 const userMiddleware = require('../middlewares/user.middleware.js');
 
-router.post('/', postCreateUser);
-router.get('/', getFindUser);
-router.put('/', userMiddleware, validateUpdateUser, runValidation, putUpdateUser);
-router.delete('/:email', userMiddleware,validateEmail, runValidation, removeUser);
+// router.post('/', postCreateUser);
+// router.get('/', getFindUser);
+// router.put('/', userMiddleware, validateUpdateUser, runValidation, putUpdateUser);
+// router.delete('/:email', userMiddleware,validateEmail, runValidation, removeUser);
 
-router.post('/signup', signupValidation, runValidation, register);
+// router.post('/signup', signupValidation, runValidation, register);
 router.post('/login', loginValidation, runValidation, login);
 router.get('/logout', logoutUser);
 
