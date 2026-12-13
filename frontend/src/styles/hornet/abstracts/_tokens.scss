@@ -1,0 +1,227 @@
+// =============================================================================
+// Hornetsecurity — Design tokens (fuente: https://www.hornetsecurity.com/es/)
+// Extraídos del CSS de producción (theme "vdclassic" + theme.json de WordPress)
+// el 2026-12-12. NO inventar valores: si falta algo, ver docs/design-system.
+// Los tokens marcados con `// [derivado]` NO existen en la web; son extensiones
+// para el dashboard construidas solo a partir de tokens originales.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Paleta (theme.json → --wp--preset--color--*)
+// -----------------------------------------------------------------------------
+$color-midnight-blue:      #092231; // fondo global del <body>, header-main, footer-bottom
+$color-blue-whale:         #082c3e; // secciones alternas
+$color-prussian-blue:      #003952; // header-top, teaser (cards de blog)
+$color-dark-denim-blue:    #003952; // alias de prussian-blue
+$color-regal-blue:         #094462; // .box, .featured, breadcrumb, flyout de menú
+$color-azure-bluish-cyan:  #091621; // fondo footer
+$color-azure-blue:         #009fe3; // ACENTO principal: links, bordes, hover, iconos
+$color-vanadyl-blue:       #009fe2; // casi idéntico a azure
+$color-hornet-green:       #cadd37; // verde de marca (CTA megamenú, iconos captcha)
+$color-mountain-meadow:    #14cc9e; // verde éxito
+$color-blaze-orange:       #eb5d0b; // botón primario, ::selection, "leer más"
+$color-light-orange:       #fbba10; // hover del botón primario
+$color-yellow:             #fbba05; // outline de :focus
+$color-dark-pink:          #e50069; // botón outline2 / alertas
+$color-white:              #ffffff;
+$color-black:              #000000;
+
+// Fondos de "ibox" (tarjetas de planes)
+$color-ibox-plan1: #1e465b;
+$color-ibox-plan2: #073955;
+$color-ibox-plan3: #34302f;
+$color-ibox-plan4: #38422c;
+
+// Variantes de botón (base / hover) tal y como están en style-button.css
+$button-variants: (
+  'fill':    (base: $color-blaze-orange, hover: $color-light-orange),
+  'fill2':   (base: #00a1e6,             hover: #4dc9ff),
+  'fill3':   (base: #e6006b,             hover: #ff4da0),
+  'fill-x1': (base: #7ecef1,             hover: #ace0f6),
+  'fill-x2': (base: #fbbb09,             hover: #fdd76d),
+) !default;
+
+// Texto
+$text-color:          $color-white;
+$text-muted:          rgba(255, 255, 255, 0.65); // megamenu promo text
+$text-subtle:         rgba(255, 255, 255, 0.55); // megamenu descriptions
+$divider-color:       rgba(255, 255, 255, 0.2);  // footer column borders
+$divider-color-soft:  rgba(255, 255, 255, 0.12); // separadores de megamenú
+$divider-color-mid:   rgba(255, 255, 255, 0.15);
+
+// -----------------------------------------------------------------------------
+// 2. Gradientes
+// -----------------------------------------------------------------------------
+$gradient-1: linear-gradient(0deg, hsla(200, 77%, 14%, 1) 0%, hsla(198, 100%, 16%, 1) 100%);
+$gradient-2: linear-gradient(0deg, hsla(200, 77%, 14%, 1) 0%, hsla(200, 83%, 21%, 1) 100%); // hero de la home
+$gradient-3: linear-gradient(0deg, hsla(198, 100%, 45%, 1) 0%, hsla(200, 83%, 21%, 1) 100%);
+$gradient-4: linear-gradient(to bottom, #013952, #092231);                                  // .box.is-style-plans
+$gradient-megamenu: linear-gradient(to bottom, #0e3d59, #092231);                           // panel del megamenú
+// [derivado] El tema usa --gBlueGreen = linear-gradient(45deg, --col020, --col030)
+// pero esas variables no están definidas en producción. Equivalente de marca:
+$gradient-blue-green: linear-gradient(45deg, $color-azure-blue, $color-hornet-green);
+
+// -----------------------------------------------------------------------------
+// 3. Tipografía
+// -----------------------------------------------------------------------------
+$font-family-base: 'BaiJamjuree', 'Bai Jamjuree', system-ui, sans-serif;
+$font-path: '../../assets/fonts/bai-jamjuree' !default;
+
+$font-weight-light:    300; // cuerpo de texto (body)
+$font-weight-regular:  400;
+$font-weight-medium:   500; // headings, links destacados
+$font-weight-semibold: 600; // títulos de footer, CTA
+$font-weight-bold:     800; // el archivo "Bold" se declara como 800
+
+$font-size-root:   18px; // --wp--custom--typo--root-size (body)
+$line-height-base: 1.5;
+// NOTA: html NO redefine font-size → 1rem = 16px (los clamp() de headings usan rem)
+
+// Escala de headings (fluida)
+$font-size-h1: clamp(2.44rem, 1.36vw + 2.17rem, 3.26rem);
+$font-size-h2: clamp(1.95rem, 0.82vw + 1.79rem, 2.44rem); // + text-transform: uppercase
+$font-size-h3: clamp(1.56rem, 0.45vw + 1.47rem, 1.83rem);
+$font-size-h4: clamp(1.25rem, 0.21vw + 1.21rem, 1.38rem);
+$font-size-h5: clamp(1rem, 0.05vw + 0.99rem, 1.03rem);
+$font-size-h6: clamp(0.8rem, -0.04vw + 0.81rem, 0.77rem);
+
+// Presets
+$font-size-small:   13px;
+$font-size-medium:  20px;
+$font-size-large:   36px;
+$font-size-xlarge:  42px;
+$font-size-intro:   21px; // p.is-style-intro
+
+// Tamaños de componentes observados
+$font-size-xs:          12px; // descripciones megamenú
+$font-size-meta:        14px; // teaser__head, captcha
+$font-size-caption:     15px; // teaser__info, footer-bottom, ibox p
+$font-size-nav-top:     16px; // topnav, readmore, botones secundarios
+$font-size-footer-link: 17px;
+$font-size-footer-title: 19px;
+$font-size-nav-primary: 20px;
+
+// -----------------------------------------------------------------------------
+// 4. Espaciado
+// -----------------------------------------------------------------------------
+$gu1: 10px;
+$gu2: 20px;
+$gu3: 30px;
+$gu4: 40px;
+$gu5: 60px;
+
+$page-space-mobile:  12px;
+$page-space-tablet:  24px; // >= 768
+
+$section-gap-mobile:        30px;
+$section-gap-desktop:       50px; // >= 1200
+$section-narrow-gap-mobile: 20px;
+$section-narrow-gap-desktop: 30px;
+
+$grid-gap: clamp(30px, 4vw, 50px);
+
+$spacing-10: clamp(20px, 3vw, 30px);
+$spacing-20: clamp(30px, 4vw, 50px);
+$spacing-30: clamp(50px, 4vw, 70px);
+$spacing-40: clamp(70px, 4vw, 100px);
+$spacing-50: 1.5rem;
+$spacing-60: 2.25rem;
+$spacing-70: 3.38rem;
+$spacing-80: 5.06rem;
+
+// Padding de botón (style-button.css)
+$button-padding-y: $gu1;  // 10px
+$button-padding-x: 25px;
+
+// -----------------------------------------------------------------------------
+// 5. Layout
+// -----------------------------------------------------------------------------
+$content-width:   940px;   // --wp--style--global--content-size
+$wide-width:      1320px;  // --wp--style--global--wide-size
+$container-width: 1200px;  // --containerWidth (>=1200)
+$page-max-width:  2560px;  // --pageWidth
+
+$header-height-mobile:  78px;  // padding-top de <main>
+$header-height-desktop: 153px; // >= 992 (topbar 50 + header-main)
+$header-top-min-height: 50px;
+
+// -----------------------------------------------------------------------------
+// 6. Bordes, radios, sombras
+// -----------------------------------------------------------------------------
+$border-width:        1px;
+$border-width-strong: 2px;   // outline buttons, menú móvil
+
+$radius-xs:   4px;    // .box, scrolltotop
+$radius-sm:   5px;    // pagination, hamburger, botón "partner", btn secundarios
+$radius-md:   6px;    // CTA megamenú
+$radius-badge: 8px;   // .format-badge-*
+$radius-lg:   10px;   // teaser, featured, imágenes redondeadas, banner
+$radius-xl:   12px;   // panel megamenú
+$radius-2xl:  15px;   // box plans
+$radius-3xl:  16px;   // ibox
+$radius-pill: 9999px; // botones (WP core :where(.wp-block-button__link))
+
+$shadow-natural: 6px 6px 9px rgba(0, 0, 0, 0.2);
+$shadow-deep:    12px 12px 50px rgba(0, 0, 0, 0.4);
+$shadow-sharp:   6px 6px 0 rgba(0, 0, 0, 0.2);
+$shadow-header:  0 10px 10px rgba(0, 0, 0, 0.05);   // header fijo
+$shadow-megamenu: 10px 20px 32px 0 rgba(0, 0, 0, 0.6);
+$shadow-box:     0 0 2.9px rgba(0, 0, 0, 0.11), 0 1.6px 3.6px rgba(0, 0, 0, 0.13); // .box con --elevation:4
+
+// -----------------------------------------------------------------------------
+// 7. Motion
+// -----------------------------------------------------------------------------
+$transition-base:   all 0.3s ease-in-out;   // botones, links de menú
+$transition-fast:   transform 0.2s ease-in-out;
+$transition-image:  transform 0.3s ease-in-out; // zoom en hover (scale 1.1)
+$transition-header: transform 0.4s ease-in-out;
+
+// -----------------------------------------------------------------------------
+// 8. Z-index
+// -----------------------------------------------------------------------------
+$z-content:  100;
+$z-primenav: 200;
+$z-popover:  300;
+$z-modal:    500;
+
+// -----------------------------------------------------------------------------
+// 9. Breakpoints (mobile-first, min-width)
+// -----------------------------------------------------------------------------
+$breakpoints: (
+  'sm':  560px,
+  'md':  768px,
+  'lg':  992px,
+  'xl':  1200px,
+  'xxl': 1400px,
+) !default;
+
+// -----------------------------------------------------------------------------
+// 10. [derivado] Tokens de dashboard — combinan SOLO valores de arriba
+// -----------------------------------------------------------------------------
+$dash-bg:              $color-midnight-blue;
+$dash-sidebar-bg:      $color-azure-bluish-cyan;
+$dash-topbar-bg:       $color-prussian-blue;
+$dash-card-bg:         $color-regal-blue;
+$dash-card-bg-alt:     $color-prussian-blue;
+$dash-card-border:     $color-azure-blue;
+$dash-table-head-bg:   $color-prussian-blue;
+$dash-table-row-alt:   $color-blue-whale;
+$dash-sidebar-width:   260px;
+$dash-topbar-height:   64px;
+
+$status-success: $color-mountain-meadow;
+$status-warning: $color-light-orange;
+$status-danger:  $color-dark-pink;
+$status-info:    $color-azure-blue;
+$status-brand:   $color-hornet-green;
+
+// Serie de colores para gráficos (en orden de prioridad)
+$chart-series: (
+  $color-azure-blue,
+  $color-hornet-green,
+  $color-blaze-orange,
+  $color-mountain-meadow,
+  $color-dark-pink,
+  $color-light-orange,
+  #7ecef1,
+) !default;

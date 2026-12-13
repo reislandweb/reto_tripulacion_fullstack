@@ -1,0 +1,66 @@
+@use '../abstracts' as *;
+
+// Contenedores (equivalentes a .container / alignwide / content-size)
+.hs-container        { @include container($wide-width); }
+.hs-container--narrow { @include container($content-width); }
+
+// Sección (.section / .section__inner)
+.hs-section {
+  position: relative;
+  overflow: hidden;
+
+  &__inner {
+    @include container($content-width);
+    margin-block: var(--hs-section-gap);
+  }
+  &--wide &__inner { max-width: $wide-width; }
+  &--small &__inner { margin-block: var(--hs-section-narrow-gap); }
+
+  &--whale   { background-color: $color-blue-whale; }
+  &--regal   { background-color: $color-regal-blue; }
+  &--gradient { background: $gradient-2; }
+}
+
+// Grids (.grid-columns--maxN)
+.hs-grid {
+  display: grid;
+  gap: var(--hs-grid-gap);
+
+  &--max2, &--max3 { @include mq(md) { grid-template-columns: repeat(2, 1fr); } }
+  &--max3 { @include mq(lg) { grid-template-columns: repeat(3, 1fr); } }
+  &--max4 {
+    @include mq(sm) { grid-template-columns: repeat(2, 1fr); }
+    @include mq(lg) { grid-template-columns: repeat(3, 1fr); }
+    @include mq(xl) { grid-template-columns: repeat(4, 1fr); }
+  }
+  &--auto { gap: $gu3; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); }
+}
+
+// Footer (.footer / .footer__bottom)
+.hs-footer {
+  padding-top: $gu2;
+  background: $color-azure-bluish-cyan;
+
+  &__inner { @include container; padding-block: 70px $gu2; }
+  &__title { margin: 0 0 $gu1; font-size: $font-size-footer-title; font-weight: $font-weight-semibold; }
+  &__link {
+    color: $color-azure-blue;
+    font-size: $font-size-footer-link;
+    line-height: 1.375;
+    &:hover { text-decoration: underline; }
+  }
+
+  &__bottom {
+    padding-block: $gu2;
+    background-color: $color-midnight-blue;
+    font-size: $font-size-caption;
+    line-height: 20px;
+    > * {
+      @include container;
+      display: flex;
+      flex-flow: column;
+      @include mq(lg) { flex-flow: row; justify-content: space-between; gap: $gu2; }
+    }
+    a { color: inherit; }
+  }
+}

@@ -1,0 +1,95 @@
+@use 'sass:list';
+@use '../abstracts' as *;
+
+// [derivado] Componentes de datos para el dashboard, construidos con tokens originales.
+
+// KPI / stat tile — basada en .box
+.hs-kpi {
+  @include surface($color-regal-blue, $color-azure-blue, $radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: $gu2;
+
+  &__label {
+    color: $color-azure-blue;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-regular;
+    text-transform: uppercase;
+  }
+  &__value {
+    font-size: $font-size-h3;
+    font-weight: $font-weight-medium;
+    line-height: 1.1;
+  }
+  &__delta {
+    font-size: $font-size-small;
+    &.is-up   { color: $color-mountain-meadow; }
+    &.is-down { color: $color-dark-pink; }
+  }
+}
+
+// Tabla
+.hs-table-wrap {
+  overflow-x: auto;
+  border: $border-width solid $color-azure-blue;
+  border-radius: $radius-lg;
+}
+
+.hs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-caption;
+
+  th, td { padding: 12px $gu2; text-align: left; }
+
+  thead th {
+    background-color: $color-prussian-blue;
+    color: $color-azure-blue;
+    font-size: $font-size-meta;
+    font-weight: $font-weight-medium;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    background-color: $color-midnight-blue;
+    border-top: $border-width solid $divider-color-soft;
+    transition: background-color 0.2s ease-in-out;
+    &:nth-child(even) { background-color: $color-blue-whale; }
+    &:hover { background-color: $color-regal-blue; }
+  }
+
+  a { color: $color-azure-blue; }
+}
+
+// Indicador de estado (punto + texto)
+.hs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $font-size-meta;
+
+  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  &--success { color: $status-success; }
+  &--warning { color: $status-warning; }
+  &--danger  { color: $status-danger; }
+  &--info    { color: $status-info; }
+}
+
+// Barra de progreso
+.hs-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: $color-prussian-blue;
+
+  &__bar { height: 100%; background: $gradient-blue-green; border-radius: inherit; }
+}
+
+// Colores de series para charts como custom properties (--hs-chart-1 … n)
+:root {
+  @for $i from 1 through list.length($chart-series) {
+    --hs-chart-#{$i}: #{list.nth($chart-series, $i)};
+  }
+}

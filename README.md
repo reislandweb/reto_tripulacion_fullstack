@@ -15,6 +15,8 @@ Proyecto del Desafío de Tripulaciones (The Bridge, diciembre de 2026), vertical
       - [Pull requests](#pull-requests)
       - [Merges: siempre con `--no-ff`](#merges-siempre-con---no-ff)
     - [Testing (`tests/user.test.js`)](#testing-testsusertestjs)
+- [Reto Tripulación Fullstack](#reto-tripulación-fullstack)
+  - [Criterios de interfaz](#criterios-de-interfaz)
 
 ## Metodología
 
@@ -93,17 +95,16 @@ docs(specs): añadir criterios de aceptación de F-04
 - **Para actualizar tu `develop`** se usa lo contrario, `git pull --ff-only`. Ahí solo descargas lo que ya está en GitHub, y un commit de merge sería ruido.
 
 <p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+# Reto Tripulación Fullstack
 
-### Testing (`tests/user.test.js`)
+Aplicación interna para el trabajo diario de los empleados.
 
-Las pruebas de integración del módulo de usuarios verifican el flujo de autenticación y las reglas de acceso sobre las rutas de usuario:
+## Criterios de interfaz
 
-- **Registro (`POST /signup`)**:
-  - Rechaza correos que no pertenezcan al dominio corporativo `@hornetsecurity.com` (`403`).
-  - Rechaza peticiones con campos obligatorios incompletos (`400`).
-  - Crea usuarios válidos y comprueba que se emite la cookie `token` en la respuesta (`201`).
-- **Inicio de sesión (`POST /login`)**:
-  - Rechaza credenciales inválidas o usuarios inexistentes (`401`).
-  - Inicia sesión con credenciales válidas y devuelve la cookie `token` (`200`).
-- **Cierre de sesión (`GET /logout`)**:
-  - Limpia/caduca la cookie `token` manteniendo la sesión en el agente de pruebas (`200`).
+- El acceso está pensado para que un empleado inicie sesión y empiece su jornada.
+- Diseñar pantallas de trabajo internas, no páginas comerciales ni de captación.
+- No añadir publicidad, mensajes de venta, claims promocionales ni explicaciones promocionales del producto.
+- Mantener una interfaz moderna, oscura, sobria y funcional, usando la identidad Hornetsecurity con moderación.
+- Priorizar navegación clara, lectura rápida, accesibilidad y textos directos sobre adornos o contenido de marketing.
+
+Las instrucciones visuales para cambios del frontend están en [`frontend/AGENTS.md`](frontend/AGENTS.md).

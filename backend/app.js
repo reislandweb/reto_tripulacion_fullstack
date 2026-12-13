@@ -33,8 +33,4 @@ app.use(morgan("dev"));
 
 app.use('/api/user', usersRoutes);
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
-
 module.exports = app;
