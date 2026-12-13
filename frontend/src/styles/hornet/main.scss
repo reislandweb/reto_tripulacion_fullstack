@@ -1,0 +1,19 @@
+// =============================================================================
+// Hornetsecurity UI — punto de entrada
+// Importar UNA vez en la app (p. ej. main.ts / _app / index.scss):
+//   @use 'styles/hornet/main';
+// En componentes que necesiten tokens/mixins:
+//   @use 'styles/hornet/abstracts' as hs;   → hs.$color-azure-blue, @include hs.mq(lg)
+// =============================================================================
+@use 'base/fonts';
+@use 'base/root';
+@use 'base/base';
+
+@use 'layout/layout';
+@use 'layout/dashboard';
+
+@use 'components/buttons';
+@use 'components/cards';
+@use 'components/navigation';
+@use 'components/forms';
+@use 'components/data';
