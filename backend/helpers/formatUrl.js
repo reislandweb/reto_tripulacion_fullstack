@@ -7,7 +7,6 @@ const formatUrl = () => {
   } catch {
     throw new Error("CLIENT_URL debe contener una URL absoluta válida");
   }
-  console.log(clientOrigin);
   return clientOrigin;
 };
 
