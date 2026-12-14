@@ -3,7 +3,7 @@ const queries = {
     createUser: `
         INSERT INTO users (username, email, password, role) 
         VALUES ($1, $2, $3, $4)
-        RETURNING username, email, password, role, users_id
+        RETURNING username, email, role, users_id
     `,
     // Consulta para buscar un usuario por su correo electrónico.
     findUserByEmail: `
