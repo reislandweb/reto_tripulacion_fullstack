@@ -19,4 +19,4 @@ export const getCurrentUser = async () => {
 // Solicita cerrar la sesión
 export const logout = async () => { 
   return apiRequest("/user/logout", { 
-    method: "POST", }); };
+    method: "GET", }); };

@@ -54,7 +54,7 @@
 .hs-company-map__eyebrow { margin: 0 0 3px; color: hs.$color-azure-blue; font-size: 9px; font-weight: hs.$font-weight-semibold; letter-spacing: .08em; text-transform: uppercase; }
 .hs-company-map__canvas { position: relative; min-height: 0; flex: 1; margin: 0 14px 14px; overflow: hidden; border: 1px solid rgba(hs.$color-azure-blue, .2); border-radius: hs.$radius-md; background: hs.$color-azure-bluish-cyan; box-shadow: inset 0 1px 10px rgba(hs.$color-black, .22); }
 .hs-company-map .leaflet-container { width: 100%; height: 100%; font-family: hs.$font-family-base; }
-.hs-company-map .leaflet-tile-pane { filter: grayscale(.58) saturate(.58) brightness(.88); }
+.hs-company-map .leaflet-tile-pane { filter: grayscale(.3) saturate(.9) brightness(1.05) contrast(1.03); }
 .hs-company-map .leaflet-control-attribution { background: rgba(hs.$color-midnight-blue, .84); color: hs.$text-muted; font-size: 9px; }
 .hs-company-map .leaflet-control-attribution a { color: hs.$color-azure-blue; }
 .hs-company-map .leaflet-popup-content-wrapper, .hs-company-map .leaflet-popup-tip { background: hs.$color-midnight-blue; color: hs.$color-white; }
