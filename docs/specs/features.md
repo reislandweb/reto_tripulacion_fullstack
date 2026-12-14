@@ -92,12 +92,6 @@ Salen de la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-le
 - [ ] Hay un botón de cerrar sesión que lleva al login.
 - [ ] Las contraseñas se guardan con hash bcrypt (coste 12 o más), nunca en texto plano.
 
-**Cuentas de ejemplo (seed)**
-- [ ] Un comando (`npm run seed`) crea una cuenta `admin`, dos `sales` y una `user`, con emails ficticios.
-- [ ] Se puede ejecutar varias veces sin duplicar cuentas ni borrar otros datos, y devuelve a las cuentas de ejemplo su rol y contraseña originales.
-- [ ] Las contraseñas se leen del `.env`, no están en el código. En `.env.example` solo aparecen los nombres de las variables.
-- [ ] Con las cuentas `admin` y `sales` se puede entrar; con la cuenta `user`, no.
-
 **Seguridad propia del login**
 - [ ] La sesión es un JWT firmado, con algoritmo fijo, emisor y caducidad, guardado en una cookie `HttpOnly`, `Secure` (en producción) y `SameSite`. Nunca en `localStorage`.
 - [ ] La sesión caduca tras un tiempo corto sin actividad y se renueva mientras se usa la app. Al caducar, se vuelve al login.

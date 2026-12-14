@@ -63,7 +63,7 @@ y con PRs aprobadas por Ciber.
 - **Generar o calcular** puntuaciones, recomendaciones o datos de empresas: eso es trabajo de Data. Nosotros solo los mostramos.
 - **Guardar una copia** de los datos de empresas de Data en nuestra BD (ver decisión D-02).
 - Gestión de clientes, de partners/distribuidores y del proceso tras la venta. La app solo registra que la venta se ha hecho y de qué productos.
-- Registro de usuarios y pantalla de gestión de cuentas: las cuentas de ejemplo se crean con un seed (ver F-01) y cualquier otro cambio se hace directamente en la BD.
+- Registro de usuarios y pantalla de gestión de cuentas.
 - Funciones exclusivas del rol `admin`.
 - Empresas fuera de España.
 
