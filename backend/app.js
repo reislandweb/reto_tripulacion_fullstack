@@ -3,7 +3,6 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
-const session = require("express-session");
 const { formatUrl } = require("./helpers/formatUrl.js");
 
 // Middlewares
