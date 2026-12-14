@@ -25,8 +25,10 @@
   &__context { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; color: hs.$text-subtle; font-size: hs.$font-size-small; }
   &__context i { width: 7px; height: 7px; border-radius: 50%; background: hs.$color-mountain-meadow; box-shadow: 0 0 10px rgba(hs.$color-mountain-meadow, .45); }
   &__logout { margin-left: hs.$gu1; padding: 8px 15px; border: 1px solid rgba(hs.$color-azure-blue, .38); border-radius: hs.$radius-sm; background: transparent; color: hs.$text-muted; font-size: hs.$font-size-small; font-weight: hs.$font-weight-medium; cursor: pointer; transition: hs.$transition-base; }
+  &__logout:disabled { cursor: wait; opacity: .7; }
   &__logout:hover { border-color: hs.$color-azure-blue; background: rgba(hs.$color-azure-blue, .1); color: hs.$color-white; }
   &__logout:focus-visible { outline: 2px solid hs.$color-yellow; outline-offset: 3px; }
+  &__logout-error { color: hs.$color-dark-pink; font-size: 10px; }
 
   @include hs.mq-down(sm) {
     &__inner { min-height: 70px; gap: 12px; }

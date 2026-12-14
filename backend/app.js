@@ -7,6 +7,8 @@ const session = require("express-session");
 const { formatUrl } = require("./helpers/formatUrl.js");
 
 // Middlewares
+const error404 = require('./middlewares/error404');
+const errorHandler = require('./middlewares/errorHandler');
 
 // Rutas del proyecto
 const usersRoutes = require("./routes/user.routes.js");
@@ -35,5 +37,8 @@ app.use(morgan("dev"));
 
 app.use("/api/user", usersRoutes);
 app.use("/api/company", companyRoutes);
+
+app.use(error404);
+app.use(errorHandler);
 
 module.exports = app;

@@ -3,101 +3,101 @@ const users = require('../models/user.model.js');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
-const postCreateUser = async (req, res) => {
-    const { username, email, password } = req.body;
-    try {
-        // validar a traves de email si user existe
-        const existsUser = await users.findUserByEmail(email);
-        if(existsUser) return res.status(400).json({ message: 'Ya existe una cuenta asociada a este correo electrónico'})
-        else {
-            const newUser = await users.createUser( username, email, password);
-            return res.status(201).json({ message: `Usuario registrado correctamente`, data: newUser})
-        }
-    } catch (err) {
-        console.log(err);
-        return res.status(500).json({ error: `Error en el servidor`})
-    }
-}
+// const postCreateUser = async (req, res) => {
+//     const { username, email, password } = req.body;
+//     try {
+//         // validar a traves de email si user existe
+//         const existsUser = await users.findUserByEmail(email);
+//         if(existsUser) return res.status(400).json({ message: 'Ya existe una cuenta asociada a este correo electrónico'})
+//         else {
+//             const newUser = await users.createUser( username, email, password);
+//             return res.status(201).json({ message: `Usuario registrado correctamente`, data: newUser})
+//         }
+//     } catch (err) {
+//         console.log(err);
+//         return res.status(500).json({ error: `Error en el servidor`})
+//     }
+// }
 
-const getFindUser = async (req, res) => {
-    const { email } = req.query;
-    try {
-        const data = email? await users.findUserByEmail(email) : await users.getAllUsers()
-        return res.status(200).json(data)
-    } catch (err) {
-        console.log(err);
-        return res.status(500).json({ error: `Error en el servidor`})
-    }
-}
+// const getFindUser = async (req, res) => {
+//     const { email } = req.query;
+//     try {
+//         const data = email? await users.findUserByEmail(email) : await users.getAllUsers()
+//         return res.status(200).json(data)
+//     } catch (err) {
+//         console.log(err);
+//         return res.status(500).json({ error: `Error en el servidor`})
+//     }
+// }
 
-const putUpdateUser = async (req, res) => {
-    const { username, password, email} = req.body;
+// const putUpdateUser = async (req, res) => {
+//     const { username, password, email} = req.body;
 
-    if(!email) return res.status(400).json({ message: 'Introduce el correo electronico para poder actualizar'});
+//     if(!email) return res.status(400).json({ message: 'Introduce el correo electronico para poder actualizar'});
 
-    try {
-        const existsUser = await users.findUserByEmail(email);
-        if(!existsUser) return res.status(400).json({ message: 'No se encontro ningun usuario con ese correo electronico'})
-        else {
-            const updateUser = await users.updateUserProfile( username,password,email);
-            return res.status(200).json({ 
-                message: 'Usuario actualizado correctamente',
-                data: updateUser, });
-        }
-    } catch (err) {
-        console.log(err);
-        return res.status(500).json({ error: `Error en el servidor`})
-    }
-}
+//     try {
+//         const existsUser = await users.findUserByEmail(email);
+//         if(!existsUser) return res.status(400).json({ message: 'No se encontro ningun usuario con ese correo electronico'})
+//         else {
+//             const updateUser = await users.updateUserProfile( username,password,email);
+//             return res.status(200).json({ 
+//                 message: 'Usuario actualizado correctamente',
+//                 data: updateUser, });
+//         }
+//     } catch (err) {
+//         console.log(err);
+//         return res.status(500).json({ error: `Error en el servidor`})
+//     }
+// }
 
-const removeUser = async (req, res) => {
-    const { email } = req.params;
-    if(!email) {
-        return res.status(400).json({ message: "Introduce correo electronico para borrar ususario de la base de datos"})
-    }
-    try {
-        const existsUser = await users.findUserByEmail(email);
-        if(!existsUser) return res.status(400).json({ message: 'No se encontro ningun usuario con ese correo electronico'})
-        else {
-            const remove = await users.deleteUser(email)
-            return res.status(200).json({ 
-                message: "Usuario borrado correctamente",
-                data: remove})
-        }
-    } catch (err) {
-        console.log(err);
-        return res.status(500).json({ error: `Error en el servidor`})
-    }
-}
+// const removeUser = async (req, res) => {
+//     const { email } = req.params;
+//     if(!email) {
+//         return res.status(400).json({ message: "Introduce correo electronico para borrar ususario de la base de datos"})
+//     }
+//     try {
+//         const existsUser = await users.findUserByEmail(email);
+//         if(!existsUser) return res.status(400).json({ message: 'No se encontro ningun usuario con ese correo electronico'})
+//         else {
+//             const remove = await users.deleteUser(email)
+//             return res.status(200).json({ 
+//                 message: "Usuario borrado correctamente",
+//                 data: remove})
+//         }
+//     } catch (err) {
+//         console.log(err);
+//         return res.status(500).json({ error: `Error en el servidor`})
+//     }
+// }
 
-const register = async (req, res) => {
-    const { username, email, password } = req.body;
+// const register = async (req, res) => {
+//     const { username, email, password } = req.body;
     
-    if (!username || !email || !password) return res.status(400).json({ message: "Todos los campos son obligatorios"});
-    // Solo correos con el dominio de la empresa
-    if (!email.endsWith(process.env.ALLOWED_DOMAIN)) return res.status(403).json({ message: 'Solo se permite correos con el dominio @hornetsecurity.com'})
-    try {
-        const existsUser = await users.findUserByEmail(email);
-        if(existsUser) return res.status(400).json({ message: 'Ya existe una cuenta asociada a este correo electrónico. ¿Quieres iniciar sesión?'});
+//     if (!username || !email || !password) return res.status(400).json({ message: "Todos los campos son obligatorios"});
+//     // Solo correos con el dominio de la empresa
+//     if (!email.endsWith(process.env.ALLOWED_DOMAIN)) return res.status(403).json({ message: 'Solo se permite correos con el dominio @hornetsecurity.com'})
+//     try {
+//         const existsUser = await users.findUserByEmail(email);
+//         if(existsUser) return res.status(400).json({ message: 'Ya existe una cuenta asociada a este correo electrónico. ¿Quieres iniciar sesión?'});
 
-        //Proteger contraseña
-        const saltPassword = await bcrypt.genSalt(12);
-        const hashedPassword = await bcrypt.hash(password, saltPassword);
+//         //Proteger contraseña
+//         const saltPassword = await bcrypt.genSalt(12);
+//         const hashedPassword = await bcrypt.hash(password, saltPassword);
 
-        const newRegister = await users.createUser( username, email, hashedPassword);
-        const userId = newRegister?.users_id;
-        const userRole = newRegister?.role
-        const token = jwt.sign({ id: userId, role: userRole }, process.env.JWT_SECRET, { expiresIn: '1h'});
+//         const newRegister = await users.createUser( username, email, hashedPassword);
+//         const userId = newRegister?.users_id;
+//         const userRole = newRegister?.role
+//         const token = jwt.sign({ id: userId, role: userRole }, process.env.JWT_SECRET, { expiresIn: '1h'});
 
-        res.cookie('token', token, cookieOptions)
+//         res.cookie('token', token, cookieOptions)
 
-        return res.status(201).json({ message: `Usuario registrado correctamente`, data: newRegister})
+//         return res.status(201).json({ message: `Usuario registrado correctamente`, data: newRegister})
         
-    } catch (error) {
-    console.error('Error en el registro:', error);
-    return res.status(500).json({ message: 'Error interno en el registro' });
-  }
-}
+//     } catch (error) {
+//     console.error('Error en el registro:', error);
+//     return res.status(500).json({ message: 'Error interno en el registro' });
+//   }
+// }
 
 const login = async (req, res) => {
     const { email, password } = req.body;
@@ -176,7 +176,6 @@ const cookieOptions = {
     maxAge: 60 * 60 * 1000
 };
 
-//YUSS
 const getCurrentUser = async (req, res) => {
     try {
         const user = await users.findUserById(req.user.id);
@@ -207,11 +206,11 @@ const getCurrentUser = async (req, res) => {
 };
 
 module.exports = {
-    postCreateUser,
-    getFindUser,
-    putUpdateUser,
-    removeUser,
-    register,
+    // postCreateUser,
+    // getFindUser,
+    // putUpdateUser,
+    // removeUser,
+    // register,
     login,
     logoutUser,
     getCurrentUser
