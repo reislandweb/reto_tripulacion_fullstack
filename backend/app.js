@@ -10,7 +10,7 @@ const { formatUrl } = require("./helpers/formatUrl.js");
 
 // Rutas del proyecto
 const usersRoutes = require("./routes/user.routes.js");
-
+const companyRoutes = require("./routes/company.routes.js")
 // Seguridad y parseo básico
 
 const app = express();
@@ -34,5 +34,6 @@ app.use(morgan("dev"));
 // Rutas principales
 
 app.use("/api/user", usersRoutes);
+app.use("/api/company", companyRoutes);
 
 module.exports = app;
