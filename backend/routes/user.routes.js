@@ -17,6 +17,6 @@ const loginLimiter = require("../middlewares/rateLimit.middleware.js");
 
 router.post("/login", loginLimiter, loginValidation, runValidation, login);
 router.get("/logout", logoutUser);
-router.get("/me", verifyToken, getCurrentUser);
+router.get("/me", verifyToken, getCurrentUser, );
 
 module.exports = router;
