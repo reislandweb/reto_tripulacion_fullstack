@@ -1,0 +1,41 @@
+@use '../../styles/hornet/abstracts' as hs;
+
+.hs-app-header {
+  position: relative;
+  z-index: hs.$z-primenav;
+  border-bottom: 1px solid rgba(hs.$color-azure-blue, .18);
+  background: linear-gradient(110deg, hs.$color-azure-bluish-cyan, hs.$color-midnight-blue 72%);
+  box-shadow: 0 8px 26px rgba(hs.$color-black, .12);
+
+  &__inner {
+    display: flex;
+    min-height: 82px;
+    align-items: center;
+    gap: hs.$gu2;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--hs-page-space);
+  }
+
+  &__brand { display: inline-flex; flex: 0 0 auto; align-items: center; }
+  &__brand img { display: block; width: 116px; max-height: 76px; object-fit: contain; }
+  &__divider { width: 1px; height: 32px; background: hs.$divider-color-soft; }
+  &__tagline { margin: 0; color: hs.$text-muted; font-size: hs.$font-size-caption; letter-spacing: .01em; }
+  &__context { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; color: hs.$text-subtle; font-size: hs.$font-size-small; }
+  &__context i { width: 7px; height: 7px; border-radius: 50%; background: hs.$color-mountain-meadow; box-shadow: 0 0 10px rgba(hs.$color-mountain-meadow, .45); }
+  &__logout { margin-left: hs.$gu1; padding: 8px 15px; border: 1px solid rgba(hs.$color-azure-blue, .38); border-radius: hs.$radius-sm; background: transparent; color: hs.$text-muted; font-size: hs.$font-size-small; font-weight: hs.$font-weight-medium; cursor: pointer; transition: hs.$transition-base; }
+  &__logout:disabled { cursor: wait; opacity: .7; }
+  &__logout:hover { border-color: hs.$color-azure-blue; background: rgba(hs.$color-azure-blue, .1); color: hs.$color-white; }
+  &__logout:focus-visible { outline: 2px solid hs.$color-yellow; outline-offset: 3px; }
+  &__logout-error { color: hs.$color-dark-pink; font-size: 10px; }
+
+  @include hs.mq-down(sm) {
+    &__inner { min-height: 70px; gap: 12px; }
+    &__brand img { width: 98px; max-height: 64px; }
+    &__divider { height: 26px; }
+    &__tagline { max-width: 150px; font-size: 11px; line-height: 1.35; }
+    &__context { display: none; }
+    &__logout { margin-left: auto; padding: 7px 11px; font-size: 11px; }
+  }
+}

@@ -1,4 +1,4 @@
-const mockData = require("./datosFicticios.json");
+const { getCompaniesWithDetails } = require("../models/company.model.js");
 const { saveCache, getCache } = require("../models/cache.model.js");
 
 const TIMEOUT_MS = 5000;
@@ -31,13 +31,26 @@ const getData = async () => {
         isFallback: true,
         updatedAt: cache.updated_at.toISOString(),
       };
+    } return {
+    companies: await getCompaniesWithDetails(),
+    isFallback: false,
+    updatedAt: new Date().toISOString()
     }
-    return {
-      data: mockData,
-      isFallback: true,
-      updatedAt: mockData.recomendaciones[0].calculado_en,
-    };
   }
 };
 
 module.exports = { getData };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
