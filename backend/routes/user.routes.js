@@ -18,6 +18,7 @@ const { signupValidation,
 const runValidation = require('../middlewares/runValidation.js');
 const userMiddleware = require('../middlewares/user.middleware.js');
 const loginLimiter = require('../middlewares/rateLimit.middleware.js');
+const role = require('../middlewares/role.middleware.js');
 
 // Descomentar cuando exista formulario de registro + panel admin
 // router.post('/', postCreateUser);
@@ -27,7 +28,7 @@ const loginLimiter = require('../middlewares/rateLimit.middleware.js');
 router.post('/signup', signupValidation, runValidation, register);
 
 
-router.post('/login', loginLimiter, loginValidation, runValidation, login);
+router.post('/login', loginLimiter, role, loginValidation, runValidation, login);
 router.get('/logout', logoutUser);
 // Comprueba el usuario autenticado mediante la cookie JWT
 router.get('/me', userMiddleware, getCurrentUser);
