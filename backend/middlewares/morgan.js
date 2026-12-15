@@ -35,7 +35,7 @@ morgan.token('clean-url', function (req, res) {
     // Usamos .replace() con una expresión regular para buscar 'API_KEY=' seguido de cualquier valor
     // hasta encontrar un '&' (donde empezaría otro parámetro) y lo cambiamos por '***'.
     // La 'g' busca todas las coincidencias y la 'i' ignora mayúsculas/minúsculas.
-    return req.originalUrl.replace(/(api_key|apikey)=[^&]*/gi, '$1=***');
+    return req.originalUrl.replace(/(api_key|apikey)=[^&]*/gi, '$1=***'); // nosemgrep: ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key -- no es una clave, oculta api_key en los logs (revisado por ciber)
 });
 
 // Exportamos Morgan ya configurado con nuestros tokens para poder usarlo en app.js
