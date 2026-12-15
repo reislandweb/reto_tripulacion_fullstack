@@ -8,7 +8,6 @@ const {
     getDataPotenciales,
     getDataMapaCalor,
     getDataAvisos,
-    getDataHealth,
     postDataPredecir
 } = require("../controller/data.controller.js")
 
@@ -19,7 +18,6 @@ router.get("/empresas/:dominio", getDataEmpresasByDominio);
 router.get("/potenciales", getDataPotenciales);
 router.get("/mapa-calor", getDataMapaCalor);
 router.get("/avisos", getDataAvisos);
-router.get("/health", getDataHealth);
 router.post("/predecir", postDataPredecir);
 
 
