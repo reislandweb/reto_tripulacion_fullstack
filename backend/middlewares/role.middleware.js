@@ -7,7 +7,7 @@ const role = (req, res, next) => {
 
   if (req.user.role !== 'admin') {
     return res.status(403).json({
-      error: 'Acceso denegado: se requiere rol de administrador'
+      error: 'Acceso denegado: se requiere rol de admin'
     });
   }
   if (req.user.role !== 'sales') {
