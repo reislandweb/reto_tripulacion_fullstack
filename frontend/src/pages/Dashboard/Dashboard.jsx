@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+// import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import companyService from "../../services/company.service";
 import "./Dashboard.scss";
@@ -12,26 +12,26 @@ const companyFields = [
   ["resultado_eur", "Resultado (€)"], ["origen", "Origen"], ["actualizado_en", "Actualizado en"],
 ];
 
-// Referencias geográficas provinciales aproximadas; la API solo proporciona provincia.
-const provinceCenters = {
-  Barcelona: [41.39, 2.17], Madrid: [40.42, -3.70], Valencia: [39.47, -0.38],
-  Sevilla: [37.39, -5.99], Murcia: [37.99, -1.13], Málaga: [36.72, -4.42],
-  Alicante: [38.35, -0.49], Zaragoza: [41.65, -0.88], Girona: [41.98, 2.82],
-  Tarragona: [41.12, 1.25], Cádiz: [36.53, -6.29], Granada: [37.18, -3.60],
-  Córdoba: [37.89, -4.78], Toledo: [39.86, -4.02], Valladolid: [41.65, -4.72],
-  Vizcaya: [43.26, -2.93], Bizkaia: [43.26, -2.93], Asturias: [43.36, -5.85],
-  Cantabria: [43.46, -3.81], Navarra: [42.82, -1.65], Guipúzcoa: [43.32, -1.98],
-  'Álava': [42.85, -2.67], Pontevedra: [42.43, -8.64], 'A Coruña': [43.36, -8.41],
-  Salamanca: [40.97, -5.66], Burgos: [42.34, -3.70], 'León': [42.60, -5.57],
-  Huelva: [37.26, -6.94], Almería: [36.84, -2.46], Badajoz: [38.88, -6.97],
-  Cáceres: [39.48, -6.37], Lleida: [41.62, 0.62], 'Castellón': [39.99, -0.05],
-  Cuenca: [40.07, -2.13], Guadalajara: [40.63, -3.16], Segovia: [40.95, -4.12],
-  Soria: [41.76, -2.47], Palencia: [42.01, -4.53], Zamora: [41.50, -5.75],
-  'Ávila': [40.66, -4.70], Huesca: [42.14, -0.41], Teruel: [40.34, -1.11],
-  Ourense: [42.34, -7.86], Lugo: [43.01, -7.56], 'Jaén': [37.77, -3.79],
-  'Santa Cruz de Tenerife': [28.46, -16.25], 'Las Palmas': [28.12, -15.43],
-  'Illes Balears': [39.57, 2.65], 'Islas Baleares': [39.57, 2.65],
-};
+// // Referencias geográficas provinciales aproximadas; la API solo proporciona provincia.
+// const provinceCenters = {
+//   Barcelona: [41.39, 2.17], Madrid: [40.42, -3.70], Valencia: [39.47, -0.38],
+//   Sevilla: [37.39, -5.99], Murcia: [37.99, -1.13], Málaga: [36.72, -4.42],
+//   Alicante: [38.35, -0.49], Zaragoza: [41.65, -0.88], Girona: [41.98, 2.82],
+//   Tarragona: [41.12, 1.25], Cádiz: [36.53, -6.29], Granada: [37.18, -3.60],
+//   Córdoba: [37.89, -4.78], Toledo: [39.86, -4.02], Valladolid: [41.65, -4.72],
+//   Vizcaya: [43.26, -2.93], Bizkaia: [43.26, -2.93], Asturias: [43.36, -5.85],
+//   Cantabria: [43.46, -3.81], Navarra: [42.82, -1.65], Guipúzcoa: [43.32, -1.98],
+//   'Álava': [42.85, -2.67], Pontevedra: [42.43, -8.64], 'A Coruña': [43.36, -8.41],
+//   Salamanca: [40.97, -5.66], Burgos: [42.34, -3.70], 'León': [42.60, -5.57],
+//   Huelva: [37.26, -6.94], Almería: [36.84, -2.46], Badajoz: [38.88, -6.97],
+//   Cáceres: [39.48, -6.37], Lleida: [41.62, 0.62], 'Castellón': [39.99, -0.05],
+//   Cuenca: [40.07, -2.13], Guadalajara: [40.63, -3.16], Segovia: [40.95, -4.12],
+//   Soria: [41.76, -2.47], Palencia: [42.01, -4.53], Zamora: [41.50, -5.75],
+//   'Ávila': [40.66, -4.70], Huesca: [42.14, -0.41], Teruel: [40.34, -1.11],
+//   Ourense: [42.34, -7.86], Lugo: [43.01, -7.56], 'Jaén': [37.77, -3.79],
+//   'Santa Cruz de Tenerife': [28.46, -16.25], 'Las Palmas': [28.12, -15.43],
+//   'Illes Balears': [39.57, 2.65], 'Islas Baleares': [39.57, 2.65],
+// };
 
 const labelFor = (key) => key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 const formatValue = (value, key) => {
@@ -57,37 +57,37 @@ function JsonValue({ value, field = "" }) {
   return <span>{formatValue(value, field)}</span>;
 }
 
-function CompanyMap({ companies }) {
-  const mapped = Object.entries(companies.reduce((byProvince, company) => {
-    const center = provinceCenters[company.provincia];
-    if (!center) return byProvince;
-    byProvince[company.provincia] ||= { center, companies: [] };
-    byProvince[company.provincia].companies.push(company);
-    return byProvince;
-  }, {}));
-  return (
-    <section className="hs-company-map" aria-labelledby="company-map-title">
-      <div className="hs-company-map__heading">
-        <div><p className="hs-company-map__eyebrow">Distribución</p><h2 id="company-map-title">Mapa de empresas</h2></div>
-      <span>{mapped.reduce((total, [, province]) => total + province.companies.length, 0)} empresas ubicadas por provincia</span>
-      </div>
-      <div className="hs-company-map__canvas">
-        <MapContainer center={[37.2, -7.5]} zoom={5} scrollWheelZoom={false} aria-label="Mapa de empresas por provincia">
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          {mapped.map(([provinceName, province]) => (
-            <CircleMarker key={provinceName} center={province.center} radius={Math.min(8 + province.companies.length, 16)}>
-              <Popup><strong>{provinceName}</strong><br />{province.companies.map((item) => item.razon_social || item.dominio).join(", ")}<br />Referencia provincial aproximada</Popup>
-            </CircleMarker>
-          ))}
-        </MapContainer>
-        <p className="hs-company-map__note">Las ubicaciones representan la provincia indicada en los datos, no la dirección exacta de cada empresa.</p>
-      </div>
-    </section>
-  );
-}
+// function CompanyMap({ companies }) {
+//   const mapped = Object.entries(companies.reduce((byProvince, company) => {
+//     const center = provinceCenters[company.provincia];
+//     if (!center) return byProvince;
+//     byProvince[company.provincia] ||= { center, companies: [] };
+//     byProvince[company.provincia].companies.push(company);
+//     return byProvince;
+//   }, {}));
+//   return (
+//     <section className="hs-company-map" aria-labelledby="company-map-title">
+//       <div className="hs-company-map__heading">
+//         <div><p className="hs-company-map__eyebrow">Distribución</p><h2 id="company-map-title">Mapa de empresas</h2></div>
+//       <span>{mapped.reduce((total, [, province]) => total + province.companies.length, 0)} empresas ubicadas por provincia</span>
+//       </div>
+//       <div className="hs-company-map__canvas">
+//         <MapContainer center={[37.2, -7.5]} zoom={5} scrollWheelZoom={false} aria-label="Mapa de empresas por provincia">
+//           <TileLayer
+//             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+//             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+//           />
+//           {mapped.map(([provinceName, province]) => (
+//             <CircleMarker key={provinceName} center={province.center} radius={Math.min(8 + province.companies.length, 16)}>
+//               <Popup><strong>{provinceName}</strong><br />{province.companies.map((item) => item.razon_social || item.dominio).join(", ")}<br />Referencia provincial aproximada</Popup>
+//             </CircleMarker>
+//           ))}
+//         </MapContainer>
+//         <p className="hs-company-map__note">Las ubicaciones representan la provincia indicada en los datos, no la dirección exacta de cada empresa.</p>
+//       </div>
+//     </section>
+//   );
+// }
 
 export default function Dashboard() {
   const [company, setCompany] = useState({ companies: [] });
@@ -130,7 +130,7 @@ export default function Dashboard() {
           )}
         </section>
 
-        <CompanyMap companies={companies} />
+        {/* <CompanyMap companies={companies} /> */}
       </div>
 
       {selectedCompany && (
