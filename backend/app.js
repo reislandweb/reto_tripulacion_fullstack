@@ -3,21 +3,24 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
-
+const { formatUrl } = require("./helpers/formatUrl.js");
 
 // Middlewares
+const error404 = require('./middlewares/error404');
+const errorHandler = require('./middlewares/errorHandler');
 
 // Rutas del proyecto
-const usersRoutes = require('./routes/user.routes.js');
-
+const usersRoutes = require("./routes/user.routes.js");
+const companyRoutes = require("./routes/company.routes.js")
 // Seguridad y parseo básico
 
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: formatUrl(),
     credentials: true,
   }),
 );
@@ -31,6 +34,10 @@ app.use(morgan("dev"));
 
 // Rutas principales
 
-app.use('/api/user', usersRoutes);
+app.use("/api/user", usersRoutes);
+app.use("/api/company", companyRoutes);
+
+app.use(error404);
+app.use(errorHandler);
 
 module.exports = app;

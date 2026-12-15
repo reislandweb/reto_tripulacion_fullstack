@@ -1,0 +1,28 @@
+@use '../../styles/hornet/abstracts' as hs;
+
+.hs-app-footer {
+  border-top: 1px solid hs.$divider-color-soft;
+  background: hs.$color-azure-bluish-cyan;
+
+  &__inner {
+    display: flex;
+    min-height: 58px;
+    align-items: center;
+    justify-content: space-between;
+    gap: hs.$gu2;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: 12px var(--hs-page-space);
+  }
+
+  p { margin: 0; color: hs.$text-subtle; font-size: hs.$font-size-small; }
+  p:first-child { color: hs.$text-muted; font-weight: hs.$font-weight-medium; }
+  p:first-child span { padding-inline: 5px; color: hs.$color-azure-blue; }
+  &__note { letter-spacing: .01em; }
+
+  @include hs.mq-down(sm) {
+    &__inner { min-height: 54px; flex-wrap: wrap; gap: 5px 16px; }
+    p { font-size: 11px; }
+  }
+}
