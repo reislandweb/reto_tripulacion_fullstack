@@ -39,7 +39,7 @@ const formatValue = (value, key) => {
   if (typeof value === "object") return value;
   if (["facturacion_eur", "resultado_eur"].includes(key)) return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
   if (key === "crecimiento_ventas") return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(value)} %`;
-  if (["actualizado_en", "escaneado_en", "calculado_en", "fecha"].includes(key) && /^\d{4}-\d{2}-\d{2}/.test(value)) return new Intl.DateTimeFormat("es-ES").format(new Date(`${value.slice(0, 10)}T12:00:00`));
+  if (["actualizado_en", "escaneado_en", "calculado_en", "fecha"].includes(key) && /^\d{4}-\d{2}-\d{2}/.test(value)) return new Intl.DateTimeFormat("es-ES").format(new Date(`${value.slice(0, 10)}T12:00:00`)); // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- formato de fecha fijo y anclado
   return String(value);
 };
 
