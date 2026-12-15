@@ -1,49 +1,53 @@
-// Hooks de React: useState para estado local y useMemo para cálculos derivados de listas/filtros
-import { useMemo, useState } from "react";
-// Datos ficticios con empresas distribuidas por provincias para probar el mapa y los filtros
-import { MOCK_COMPANIES_ALL_PROVINCES } from "../../data/mockCompaniesAllProvinces.js";
-// Componente hijo que pinta el mapa de calor de España con ECharts
-import DashboardHeatmap from "./components/DashboardHeatmap.jsx";
-// Utilidad externa que genera y abre la ficha imprimible para descargar como PDF
-import { downloadCompanyPdf } from "../../utils/companyPdf.js";
-// Hoja de estilos externa (sin CSS inline en JSX)
+import { useEffect, useMemo, useState } from "react";
+// import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import companyService from "../../services/company.service";
 import "./Dashboard.scss";
 
-// Extrae el entorno (Windows, Mac, Linux, M365, etc.) según cómo venga en el JSON de cada empresa
-function getEnvironment(company) {
-  // Revisa las claves más habituales donde puede venir el entorno o sistema operativo
-  const raw =
-    company.entorno ||
-    company.os ||
-    company.sistema_operativo ||
-    company.infraestructura?.entorno ||
-    company.tecnologia?.entorno;
+const companyFields = [
+  ["razon_social", "Razón social"], ["dominio", "Dominio"], ["provincia", "Provincia"],
+  ["sector", "Sector"], ["cnae", "CNAE"], ["forma_juridica", "Forma jurídica"],
+  ["empleados", "Empleados"], ["facturacion_eur", "Facturación (€)"],
+  ["fuente_facturacion", "Fuente de facturación"], ["crecimiento_ventas", "Crecimiento de ventas"],
+  ["resultado_eur", "Resultado (€)"], ["origen", "Origen"], ["actualizado_en", "Actualizado en"],
+];
 
-  // Si es un array (ej. ["Windows", "Mac"]), une los elementos en texto
-  if (Array.isArray(raw)) return raw.join(", ") || "No especificado";
-  // Si es un objeto (ej. { windows: true, mac: false }), toma las claves activas
-  if (typeof raw === "object" && raw !== null) {
-    return (
-      Object.entries(raw)
-        .filter(([, v]) => Boolean(v))
-        .map(([k]) => k)
-        .join(", ") || "No especificado"
-    );
-  }
-  // Si es texto o número, lo devuelve como string; si falta, devuelve "No especificado"
-  return raw ? String(raw) : "No especificado";
-}
+// // Referencias geográficas provinciales aproximadas; la API solo proporciona provincia.
+// const provinceCenters = {
+//   Barcelona: [41.39, 2.17], Madrid: [40.42, -3.70], Valencia: [39.47, -0.38],
+//   Sevilla: [37.39, -5.99], Murcia: [37.99, -1.13], Málaga: [36.72, -4.42],
+//   Alicante: [38.35, -0.49], Zaragoza: [41.65, -0.88], Girona: [41.98, 2.82],
+//   Tarragona: [41.12, 1.25], Cádiz: [36.53, -6.29], Granada: [37.18, -3.60],
+//   Córdoba: [37.89, -4.78], Toledo: [39.86, -4.02], Valladolid: [41.65, -4.72],
+//   Vizcaya: [43.26, -2.93], Bizkaia: [43.26, -2.93], Asturias: [43.36, -5.85],
+//   Cantabria: [43.46, -3.81], Navarra: [42.82, -1.65], Guipúzcoa: [43.32, -1.98],
+//   'Álava': [42.85, -2.67], Pontevedra: [42.43, -8.64], 'A Coruña': [43.36, -8.41],
+//   Salamanca: [40.97, -5.66], Burgos: [42.34, -3.70], 'León': [42.60, -5.57],
+//   Huelva: [37.26, -6.94], Almería: [36.84, -2.46], Badajoz: [38.88, -6.97],
+//   Cáceres: [39.48, -6.37], Lleida: [41.62, 0.62], 'Castellón': [39.99, -0.05],
+//   Cuenca: [40.07, -2.13], Guadalajara: [40.63, -3.16], Segovia: [40.95, -4.12],
+//   Soria: [41.76, -2.47], Palencia: [42.01, -4.53], Zamora: [41.50, -5.75],
+//   'Ávila': [40.66, -4.70], Huesca: [42.14, -0.41], Teruel: [40.34, -1.11],
+//   Ourense: [42.34, -7.86], Lugo: [43.01, -7.56], 'Jaén': [37.77, -3.79],
+//   'Santa Cruz de Tenerife': [28.46, -16.25], 'Las Palmas': [28.12, -15.43],
+//   'Illes Balears': [39.57, 2.65], 'Islas Baleares': [39.57, 2.65],
+// };
 
-// Calcula la puntuación de oportunidad (0 a 100) a partir de los datos de la empresa
-function getOpportunityScore(company) {
-  // Si el JSON ya incluye un score numérico explícito, lo normaliza entre 0 y 100
-  const explicit =
-    company.oportunidad_score ??
-    company.probabilidad ??
-    company.score_oportunidad;
+const labelFor = (key) => key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+const formatValue = (value, key) => {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return value;
+  if (["facturacion_eur", "resultado_eur"].includes(key)) return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
+  if (key === "crecimiento_ventas") return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(value)} %`;
+  if (["actualizado_en", "escaneado_en", "calculado_en", "fecha"].includes(key) && /^\d{4}-\d{2}-\d{2}/.test(value)) return new Intl.DateTimeFormat("es-ES").format(new Date(`${value.slice(0, 10)}T12:00:00`));  // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- regex anclada y lineal (revisado por ciber)
+  return String(value);
+};
 
-  if (typeof explicit === "number" && !Number.isNaN(explicit)) {
-    return Math.max(0, Math.min(100, explicit));
+function JsonValue({ value, field = "" }) {
+  if (value === null || value === undefined || value === "") return <span className="hs-json-value__empty">—</span>;
+  if (Array.isArray(value)) {
+    if (!value.length) return <span className="hs-json-value__empty">Sin elementos</span>;
+    return <div className="hs-json-value__array">{value.map((item, index) => <div className="hs-json-value__item" key={`${field}-${index}`}><JsonValue value={item} field={field} /></div>)}</div>;
   }
 
   // Cálculo de respaldo cuando no hay score explícito: base + tamaño + entorno + crecimiento
