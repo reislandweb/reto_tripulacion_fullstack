@@ -161,11 +161,13 @@ const login = async (req, res) => {
     }
 };
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const logoutUser = (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: 'lax',
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
         path: '/'
     });
 
@@ -176,8 +178,8 @@ const logoutUser = (req, res) => {
 
 const cookieOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     path: '/',
     maxAge: 60 * 60 * 1000
 };
