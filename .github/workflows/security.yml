@@ -35,6 +35,8 @@ jobs:
 
   semgrep:
     # SAST: inyecciones, XSS, SSRF, JWT mal validado, etc.
+    # Solo bloquean WARNING y ERROR: las reglas INFO (p. ej. njsscan.good.*,
+    # que avisan de que algo está BIEN hecho) no hacen fallar el pipeline.
     runs-on: ubuntu-latest
     container: semgrep/semgrep
     steps:
@@ -46,6 +48,7 @@ jobs:
             --config p/nodejsscan \
             --config p/react \
             --config p/python \
+            --severity WARNING --severity ERROR \
             --error --metrics=off
 
   dependencias:
