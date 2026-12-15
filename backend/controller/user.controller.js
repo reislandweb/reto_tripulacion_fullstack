@@ -101,7 +101,7 @@ const bcrypt = require('bcryptjs');
 
 const login = async (req, res) => {
     const { email, password } = req.body;
-    
+    const ALLOWED_ROLES = ['admin', 'sales'];
 
     if (!email || !password) {
         return res.status(400).json({
@@ -110,7 +110,7 @@ const login = async (req, res) => {
     }
 
     try {
-        const user = await users.findUserByEmail(email);c
+        const user = await users.findUserByEmail(email);
         const isPasswordValid = user && user.password
             ? await bcrypt.compare(password, user.password)
             : false;
