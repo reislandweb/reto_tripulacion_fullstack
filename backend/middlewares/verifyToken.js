@@ -11,7 +11,7 @@ const verifyToken = (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
+    console.log('decoded en verifyToken:', decoded.role)
     req.user = decoded;
 
     next();

@@ -101,6 +101,7 @@ const bcrypt = require('bcryptjs');
 
 const login = async (req, res) => {
     const { email, password } = req.body;
+    
 
     if (!email || !password) {
         return res.status(400).json({
@@ -109,8 +110,7 @@ const login = async (req, res) => {
     }
 
     try {
-        const user = await users.findUserByEmail(email);
-
+        const user = await users.findUserByEmail(email);c
         const isPasswordValid = user && user.password
             ? await bcrypt.compare(password, user.password)
             : false;
@@ -118,6 +118,12 @@ const login = async (req, res) => {
         if (!isPasswordValid) {
             return res.status(401).json({
                 message: 'Correo electrónico o contraseña incorrectos'
+            });
+        }
+
+        if (!ALLOWED_ROLES.includes(user.role)) {
+            return res.status(403).json({
+                error: 'Acceso denegado: se requiere rol de administrador o comercial'
             });
         }
 
