@@ -82,12 +82,12 @@ const signupValidation = [
         );
       }
 
-      if (/\s/.test(value)) {
+      if (/\s/.test(value)) { // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- regex lineal, sin ReDoS (revisado por ciber)
         throw new Error("La contraseña no puede contener espacios en blanco");
       }
 
       // Evitar secuencias obvias consecutivas (ej. 1234, abcd)
-      if (/(.)\1{3,}/.test(value)) {
+      if (/(.)\1{3,}/.test(value)) { // nosemgrep: ajinabraham.njsscan.dos.regex_dos.regex_dos -- regex lineal, sin ReDoS (revisado por ciber)
         throw new Error(
           "Evita repetir el mismo carácter 4 o más veces seguidas",
         );
