@@ -23,6 +23,16 @@ export function getEnvironment(company) {
   return raw ? String(raw) : "No especificado";
 }
 
+// Obtiene el número de empleados de forma segura (0 si falta o no es numérico)
+export function getEmployeeCount(company) {
+  const raw =
+    company?.empleados ??
+    company?.empresa?.empleados ??
+    0;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
 // Calcula la puntuación de oportunidad (0 a 100) a partir de los datos de la empresa
 export function getOpportunityScore(company) {
   // Si el JSON ya incluye un score numérico explícito, lo normaliza entre 0 y 100
@@ -37,7 +47,7 @@ export function getOpportunityScore(company) {
 
   // Cálculo de respaldo cuando no hay score explícito: base + tamaño + entorno + crecimiento
   let score = 35;
-  const employees = Number(company.empleados) || 0;
+  const employees = getEmployeeCount(company);
   if (employees >= 50) score += 30;
   else if (employees >= 15) score += 20;
   else if (employees >= 5) score += 10;
@@ -57,11 +67,13 @@ export function getOpportunityScore(company) {
   return Math.max(0, Math.min(100, score));
 }
 
-// Convierte el score numérico (0-100) en una etiqueta comercial clara
+// Convierte el score numérico (0-100) en una etiqueta comercial clara según los 5 tramos
 export function getPriorityLabel(score) {
-  if (score >= 70) return "Alta oportunidad";
-  if (score >= 45) return "Media oportunidad";
-  return "Baja oportunidad";
+  if (score >= 81) return "Oportunidad muy alta";
+  if (score >= 61) return "Oportunidad alta";
+  if (score >= 41) return "Oportunidad media";
+  if (score >= 21) return "Oportunidad baja";
+  return "Oportunidad muy baja";
 }
 
 // Enriquece cada empresa con identificador único, score, prioridad y entorno legible
@@ -98,7 +110,7 @@ export function buildProvinceStats(enrichedCompanies) {
     const entry = mapByProvince.get(prov);
     entry.total += 1; // Cuenta una empresa más en esa provincia
     entry.sumScore += item._score; // Suma su score al acumulado provincial
-    if (item._score >= 70) entry.highCount += 1; // Suma si es de alta oportunidad
+    if (item._score >= 61) entry.highCount += 1; // Suma si es de oportunidad alta o muy alta
   }
 
   // Devuelve el array con el formato que espera DashboardHeatmap
