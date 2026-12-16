@@ -69,11 +69,17 @@ const getDataAvisos = async (params = {}) => {
   });
 };
 
-const getDataEmpresasByDominio = async(dominio) => {
-    return await apiRequest(`/data/empresas/${dominio}`, {
-    method: "GET",
-  });
-}
+// Origen: dominio de la empresa seleccionada.
+// Fin: solicita GET /data/empresas/:dominio con el dominio codificado de forma segura.
+const getDataEmpresasByDominio = async (dominio) => {
+  const cleanDomain = String(dominio || "").trim();
+  if (!cleanDomain) return null;
+
+  return await apiRequest(
+    `/data/empresas/${encodeURIComponent(cleanDomain)}`,
+    { method: "GET" }
+  );
+};
 
 const postDataPredecir = async (datos) => {
   return apiRequest("/data/predecir", {

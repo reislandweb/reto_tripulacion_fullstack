@@ -1,12 +1,13 @@
 // src/utils/dashboardDataMapper.js
-// Origen: respuestas de /api/v1/potenciales, /api/v1/empresas y /api/v1/mapa-calor.
-// Fin: normalizar registros de empresa, extraer la probabilidad de venta más real,
-//      formatear packs/productos de Hotnets, detectar entorno y agrupar nota_media por provincia.
+// Origen: respuestas de /potenciales, /empresas y /mapa-calor.
+// Fin: normaliza registros, calcula porcentaje redondo (0-100), resuelve entorno,
+//      agrupa nota_media por provincia y filtra/ordena por empleados y probabilidad.
 
-import { getEmployeeCount, getEnvironment } from "./companyScoring.js";
+import { getEmployeeCount } from "./companyScoring.js";
+import { resolveCompanyEnvironment } from "./companyEnvironment.js";
 
-// Origen: catálogo de planes/packs recomendados por el modelo comercial de Hotnets.
-// Fin: diccionario de etiquetas legibles para mostrar en tarjetas y filtros.
+// Origen: catálogo de planes/packs recomendados de Hotnets.
+// Fin: opciones para el selector de pack/producto en la barra de filtros.
 export const HOTNETS_PACK_OPTIONS = [
   { value: "", label: "Todos los packs" },
   {
@@ -18,8 +19,8 @@ export const HOTNETS_PACK_OPTIONS = [
   { value: "plan_1_essential", label: "Plan 1 · Essential" },
 ];
 
-// Origen: catálogo de productos/soluciones de Hotnets (nba y siguientes_productos).
-// Fin: etiquetas legibles para packs, soluciones y filtro de productos.
+// Origen: identificadores técnicos de planes y soluciones de Hotnets.
+// Fin: diccionario de nombres legibles para tarjetas y detalle.
 const HOTNETS_LABELS = {
   plan_4_compliance_awareness: "Plan 4 · Compliance & Awareness",
   plan_3_enterprise: "Plan 3 · Enterprise",
@@ -31,8 +32,8 @@ const HOTNETS_LABELS = {
   security_awareness: "Security Awareness",
 };
 
-// Origen: tramos de empleados para la barra de filtros superior.
-// Fin: opciones de rango de plantilla laboral.
+// Origen: tramos de plantilla laboral para filtrar empresas.
+// Fin: opciones del filtro de empleados.
 export const EMPLOYEE_RANGE_OPTIONS = [
   { value: "all", label: "Todos los empleados" },
   { value: "1-10", label: "1 – 10 empleados" },
@@ -41,17 +42,18 @@ export const EMPLOYEE_RANGE_OPTIONS = [
   { value: "201+", label: "Más de 200 empleados" },
 ];
 
-// Origen: entornos tecnológicos principales para la barra de filtros superior.
-// Fin: opciones de filtro por entorno (Windows, Mac, Microsoft 365).
+// Origen: entornos tecnológicos principales de empresa.
+// Fin: opciones del filtro por entorno.
 export const ENVIRONMENT_FILTER_OPTIONS = [
   { value: "", label: "Todos los entornos" },
   { value: "Windows", label: "Windows" },
   { value: "Mac", label: "Mac" },
   { value: "Microsoft 365", label: "Microsoft 365" },
+  { value: "Google Workspace", label: "Google Workspace" },
 ];
 
-// Origen: código técnico con guiones bajos (ej. "plan_4_compliance_awareness" o "total_backup").
-// Fin: devuelve texto comercial legible.
+// Origen: código técnico con guiones bajos (ej. "plan_4_compliance_awareness").
+// Fin: devuelve etiqueta legible o "Sin pack asignado".
 export function formatHotnetsCode(code) {
   if (!code) return "Sin pack asignado";
   if (HOTNETS_LABELS[code]) return HOTNETS_LABELS[code];
@@ -61,18 +63,24 @@ export function formatHotnetsCode(code) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-// Origen: objeto crudo de /potenciales o /empresas y su subobjeto recomendacion.
-// Fin: calcula la probabilidad de venta más real (priorizando prob_venta -> nota_producto -> lead_score).
+// Origen: campos prob_venta, nota_producto y lead_score del registro/recomendación.
+// Fin: devuelve un número entero redondo de 0 a 100 para el badge de probabilidad.
 export function getMostRealSaleProbability(raw = {}, rec = {}) {
+  // Origen: prob_venta decimal del modelo (ej. 0.006 -> * 10000 = 60).
+  // Fin: escala y redondea a entero entre 0 y 100.
   if (typeof rec.prob_venta === "number" && Number.isFinite(rec.prob_venta)) {
-    const percentage = rec.prob_venta <= 1 ? rec.prob_venta * 100 : rec.prob_venta;
-    return Math.max(0, Math.min(100, Math.round(percentage * 10) / 10));
+    const scaled = rec.prob_venta <= 1 ? rec.prob_venta * 10000 : rec.prob_venta;
+    return Math.max(0, Math.min(100, Math.round(scaled)));
   }
 
+  // Origen: nota_producto como respaldo numérico directo (0-100).
+  // Fin: devuelve entero redondo entre 0 y 100.
   if (typeof raw.nota_producto === "number" && Number.isFinite(raw.nota_producto)) {
     return Math.max(0, Math.min(100, Math.round(raw.nota_producto)));
   }
 
+  // Origen: lead_score como último respaldo numérico (0-100).
+  // Fin: devuelve entero redondo entre 0 y 100.
   if (typeof rec.lead_score === "number" && Number.isFinite(rec.lead_score)) {
     return Math.max(0, Math.min(100, Math.round(rec.lead_score)));
   }
@@ -80,24 +88,8 @@ export function getMostRealSaleProbability(raw = {}, rec = {}) {
   return 0;
 }
 
-// Origen: empresa y recomendación normalizadas.
-// Fin: devuelve entorno normalizado ("Windows", "Mac", "Microsoft 365" u otro valor disponible).
-function resolveEnvironment(emp = {}, rec = {}) {
-  const fromScoring = getEnvironment({ ...rec, ...emp });
-  if (fromScoring && fromScoring !== "No especificado") {
-    const lower = fromScoring.toLowerCase();
-    if (lower.includes("win")) return "Windows";
-    if (lower.includes("mac") || lower.includes("apple")) return "Mac";
-    if (lower.includes("365") || lower.includes("office") || lower.includes("microsoft")) {
-      return "Microsoft 365";
-    }
-    return fromScoring;
-  }
-  return "No especificado";
-}
-
-// Origen: un registro individual de /api/v1/potenciales o /api/v1/empresas.
-// Fin: devuelve un objeto de empresa unificado y listo para tarjetas, filtros y ordenación.
+// Origen: registro crudo de /potenciales o /empresas (y ficha detalle si existe).
+// Fin: objeto de empresa normalizado listo para tarjetas, filtros y ordenación.
 export function normalizeCompanyRecord(raw, idx = 0) {
   if (!raw || typeof raw !== "object") return null;
 
@@ -136,7 +128,7 @@ export function normalizeCompanyRecord(raw, idx = 0) {
     razon_social: emp.razon_social || domain || "Sin razón social",
     provincia: (emp.provincia || "").trim(),
     empleados: emp.empleados ?? null,
-    _entorno: resolveEnvironment(emp, rec),
+    _entorno: resolveCompanyEnvironment(raw, emp, rec),
     _packCode: packCode,
     _packLabel: formatHotnetsCode(packCode),
     _nbaCode: nbaCode,
@@ -151,7 +143,7 @@ export function normalizeCompanyRecord(raw, idx = 0) {
   };
 }
 
-// Origen: array de filas devueltas por GET /api/v1/mapa-calor.
+// Origen: array de filas de /mapa-calor.
 // Fin: agrupa por provincia calculando la media de nota_media para pintar todos los segmentos.
 export function buildHeatmapStatsByNotaMedia(rows = []) {
   if (!Array.isArray(rows) || rows.length === 0) return [];
@@ -202,9 +194,9 @@ export function buildHeatmapStatsByNotaMedia(rows = []) {
   });
 }
 
-// Origen: lista de empresas normalizadas y objeto de filtros activos.
-// Fin: aplica filtros de provincia, dominio, rango de empleados, pack/producto Hotnets y entorno,
-//      y ordena por mayor número de empleados y mayor probabilidad de venta real.
+// Origen: lista de empresas normalizadas y filtros activos.
+// Fin: filtra por provincia, dominio, empleados, pack/producto y entorno,
+//      y ordena por mayor número de empleados y mayor probabilidad de venta.
 export function filterAndSortCompanies(companies = [], filters = {}) {
   const {
     province = "",
@@ -221,7 +213,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
 
   return companies
     .filter((company) => {
-      // Filtro por provincia seleccionada en el mapa
       if (
         cleanProvince &&
         (company.provincia || "").trim().toLowerCase() !== cleanProvince
@@ -229,7 +220,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
         return false;
       }
 
-      // Filtro por texto en dominio
       if (
         cleanDomain &&
         !(company.dominio || "").toLowerCase().includes(cleanDomain)
@@ -237,7 +227,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
         return false;
       }
 
-      // Filtro por rango de empleados
       const empCount = getEmployeeCount(company);
       if (employeeRange === "1-10" && !(empCount >= 1 && empCount <= 10)) {
         return false;
@@ -252,7 +241,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
         return false;
       }
 
-      // Filtro por pack recomendado o producto Hotnets (plan_recomendado, nba o siguientes_productos)
       if (cleanPack) {
         const matchesPack = (company._packCode || "").toLowerCase() === cleanPack;
         const matchesNba = (company._nbaCode || "").toLowerCase() === cleanPack;
@@ -265,7 +253,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
         }
       }
 
-      // Filtro por entorno tecnológico
       if (
         cleanEnv &&
         !(company._entorno || "").toLowerCase().includes(cleanEnv)
@@ -275,7 +262,6 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
 
       return true;
     })
-    // Ordenación obligatoria: 1º mayor número de empleados, 2º mayor probabilidad de venta real
     .sort((a, b) => {
       const empDiff = getEmployeeCount(b) - getEmployeeCount(a);
       if (empDiff !== 0) return empDiff;
