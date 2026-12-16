@@ -2,9 +2,7 @@ import { apiRequest } from "./api.service";
 import { buildQueryString } from "../utils/queryParams";
 
 const getDataPotenciales = async (params = {}) => {
-  const { producto, provincia, sector, segmento, nota_min, limit, offset } =
-    params ?? {};
-
+  const { producto, provincia, sector, segmento, nota_min, limit, offset } = params ?? {};
   const query = buildQueryString({
     producto,
     provincia,

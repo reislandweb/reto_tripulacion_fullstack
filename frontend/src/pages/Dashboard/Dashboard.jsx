@@ -124,7 +124,11 @@ export default function Dashboard() {
       try {
         // Pedimos potenciales (oportunidades ordenadas por lead_score) y celdas del mapa de calor
         const [potencialesRes, heatmapRes] = await Promise.all([
-          dataService.getDataPotenciales({ limit: 200, offset: 0 }),
+          dataService.getDataPotenciales({
+                                        limit: 200,
+                                        offset: 0,
+                                        segmento: "alta", // o "media" / "baja"
+                                        }),
           dataService.getDataMapaCalor(),
         ]);
 
