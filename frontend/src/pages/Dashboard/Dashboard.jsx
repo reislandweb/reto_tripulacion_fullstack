@@ -4,7 +4,6 @@
 //      aplica los filtros superiores y entrega el listado ordenado a CompanyListSection.
 
 import { useEffect, useMemo, useState } from "react";
-import { MOCK_COMPANIES_ALL_PROVINCES } from "../../data/mockCompaniesAllProvinces.js";
 import dataService from "../../services/data.service.js";
 import {
   normalizeCompanyRecord,
@@ -38,7 +37,7 @@ function extractNormalizedList(response) {
 export default function Dashboard() {
   // Origen: estados principales de datos y selección.
   // Fin: almacenan empresas, mapa de calor, provincia activa y búsqueda por dominio.
-  const [companies, setCompanies] = useState(MOCK_COMPANIES_ALL_PROVINCES);
+  const [companies, setCompanies] = useState([]);
   const [heatmapRows, setHeatmapRows] = useState([]);
   const [selectedProvince, setSelectedProvince] = useState("");
   const [domainQuery, setDomainQuery] = useState("");
