@@ -146,7 +146,6 @@ const loginValidation = [
         .replace(/^@/, "")
         .toLowerCase();
       const emailDomain = value.slice(value.lastIndexOf("@") + 1).toLowerCase();
-
       if (!allowedDomain || emailDomain !== allowedDomain) {
         throw new Error("Introduce un correo electrónico válido");
       }
