@@ -121,12 +121,7 @@
 
   &__canvas {
     width: 100%;
-    height: 560px;
-
-    .hs-map-panel__chart {
-      width: 100% !important;
-      height: 100% !important;
-    }
+    height: 550px;
   }
 }
 
@@ -338,5 +333,102 @@
       white-space: pre-wrap;
       font-size: 0.8rem;
     }
+  }
+}
+
+/* Origen: estilos de la barra de filtros superior y del resaltado morado en tarjetas */
+/* Fin: define la apariencia de DashboardFiltersBar y CompanyCard */
+
+.hs-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  margin: 0 1.25rem 1rem;
+  background: #0b2230;
+  border: 1px solid #1e3a4c;
+  border-radius: 10px;
+}
+
+.hs-filters-bar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 185px;
+
+  label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  select {
+    background: #071923;
+    color: #f8fafc;
+    border: 1px solid #23475c;
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.88rem;
+  }
+}
+
+.hs-filters-bar__actions {
+  margin-left: auto;
+}
+
+.hs-company-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hs-company-card--high-lead {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35);
+}
+
+.hs-badge--lead-purple {
+  background: #6b21a8;
+  color: #f3e8ff;
+  border: 1px solid #a855f7;
+}
+
+.hs-badge--lead-neutral {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.hs-sales-status {
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--hs-azure-blue);
+  border-radius: 8px;
+
+  legend {
+    padding: 0 6px;
+    font-weight: 600;
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: var(--hs-azure-blue);
+  }
+
+  &__message {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
   }
 }

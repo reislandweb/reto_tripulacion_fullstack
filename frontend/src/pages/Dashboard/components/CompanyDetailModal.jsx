@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 // Servicio de acceso a las rutas de Data del backend (incluye GET /data/empresas/:dominio)
 import dataService from "../../../services/data.service.js";
+import SalesStatusSelector from "./SalesStatusSelector.jsx";
 
 // Modal con toda la información de la empresa y descarga de PDF
 export default function CompanyDetailModal({
@@ -132,6 +133,10 @@ export default function CompanyDetailModal({
 
         {/* Muestra todas las propiedades de la empresa y secciones del detalle excluyendo las auxiliares con "_" */}
         <div className="hs-modal__body">
+          {/* Estado comercial de la empresa (F-07) */}
+          {normalizedDomain && (
+            <SalesStatusSelector key={normalizedDomain} domain={normalizedDomain} />
+          )}
           {displayEntries.map(([key, value]) => (
             <div className="hs-modal__row" key={key}>
               <strong>{key}</strong>

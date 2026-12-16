@@ -7,7 +7,7 @@ export default function DashboardTopbar({
   return (
     <header className="hs-dashboard__topbar">
       <div>
-        <h1>Prospección comercial — Hornetsecurity</h1>
+        <h1>Prospección comercial</h1>
         <p>
           {selectedProvince
             ? `Filtrado por provincia: ${selectedProvince} (ordenado de mayor a menor oportunidad)`

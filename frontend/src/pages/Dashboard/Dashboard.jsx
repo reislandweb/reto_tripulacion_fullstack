@@ -3,7 +3,6 @@
 // Fin: coordina estado de empresas, enriquecimiento de entorno en el listado, filtros, mapa y modal.
 
 import { useEffect, useMemo, useState } from "react";
-import { MOCK_COMPANIES_ALL_PROVINCES } from "../../data/mockCompaniesAllProvinces.js";
 import dataService from "../../services/data.service.js";
 import { resolveCompanyEnvironment } from "../../utils/companyEnvironment.js";
 import {
@@ -92,6 +91,8 @@ function buildEnrichedCompany(baseCompany, detailResponse) {
 // Origen: componente principal del dashboard comercial.
 // Fin: gestiona carga inicial, entorno en tarjetas del listado, detalle, filtros, mapa y modal.
 export default function Dashboard() {
+  // Origen: estados principales de datos y selección.
+  // Fin: almacenan empresas, mapa de calor, provincia activa y búsqueda por dominio.
   const [companies, setCompanies] = useState([]);
   const [heatmapRows, setHeatmapRows] = useState([]);
   const [loading, setLoading] = useState(true);

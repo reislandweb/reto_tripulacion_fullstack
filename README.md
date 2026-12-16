@@ -1,11 +1,11 @@
-# Hornetsecurity App
+# Prospección comercial App
 
 Aplicación para que el equipo comercial de Hornetsecurity sepa a qué pymes llamar y qué ofrecerles.
 Proyecto del Desafío de Tripulaciones (The Bridge, diciembre de 2026), vertical Full Stack.
 
 ## Índice
 
-- [Hornetsecurity App](#hornetsecurity-app)
+- [Prospección comercial App](#prospección-comercial-app)
   - [Índice](#índice)
   - [Metodología](#metodología)
     - [Spec Driven Development](#spec-driven-development)
@@ -14,7 +14,6 @@ Proyecto del Desafío de Tripulaciones (The Bridge, diciembre de 2026), vertical
       - [Commits: Conventional Commits](#commits-conventional-commits)
       - [Pull requests](#pull-requests)
       - [Merges: siempre con `--no-ff`](#merges-siempre-con---no-ff)
-    - [Testing (`tests/user.test.js`)](#testing-testsusertestjs)
 - [Reto Tripulación Fullstack](#reto-tripulación-fullstack)
   - [Criterios de interfaz](#criterios-de-interfaz)
 
@@ -30,7 +29,7 @@ Primero se escribe y se aprueba qué hay que construir, y después se programa.
 | [features.md](docs/specs/features.md) | Las funcionalidades y cuándo se consideran terminadas |
 | Trello | Quién hace qué y en qué estado está |
 
-<p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+<p align="right"><a href="#prospecciónComercial-app">⬆ Volver arriba</a></p>
 
 ### Git
 
@@ -45,7 +44,7 @@ Primero se escribe y se aprueba qué hay que construir, y después se programa.
 
 Las ramas salen siempre de `develop` actualizada.
 
-<p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+<p align="right"><a href="#prospecciónComercial-app">⬆ Volver arriba</a></p>
 
 #### Commits: Conventional Commits
 
@@ -75,7 +74,7 @@ feat(front): maquetar formulario de login
 docs(specs): añadir criterios de aceptación de F-04
 ```
 
-<p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+<p align="right"><a href="#prospecciónComercial-app">⬆ Volver arriba</a></p>
 
 #### Pull requests
 
@@ -84,7 +83,7 @@ docs(specs): añadir criterios de aceptación de F-04
 3. Se rellena la plantilla, incluida la checklist de seguridad de Ciber.
 4. Se fusiona con **Create a merge commit**, nunca con *Squash* ni *Rebase*.
 
-<p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+<p align="right"><a href="#prospecciónComercial-app">⬆ Volver arriba</a></p>
 
 #### Merges: siempre con `--no-ff`
 
@@ -94,7 +93,7 @@ docs(specs): añadir criterios de aceptación de F-04
 - **En local**, si alguna vez se fusiona a mano: `git merge --no-ff feature/F-01-login`
 - **Para actualizar tu `develop`** se usa lo contrario, `git pull --ff-only`. Ahí solo descargas lo que ya está en GitHub, y un commit de merge sería ruido.
 
-<p align="right"><a href="#hornetsecurity-app">⬆ Volver arriba</a></p>
+<p align="right"><a href="#prospecciónComercial-app">⬆ Volver arriba</a></p>
 # Reto Tripulación Fullstack
 
 Aplicación interna para el trabajo diario de los empleados.

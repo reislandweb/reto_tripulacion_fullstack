@@ -26,11 +26,11 @@ export default function Header() {
   return (
     <header className="hs-app-header">
       <div className="hs-app-header__inner">
-        <a className="hs-app-header__brand" href="/" aria-label="Hornetsecurity, inicio">
-          <img src="/logo_stacked_color.png" alt="Hornetsecurity" />
+        <a className="hs-app-header__brand" href="/" aria-label="prospeccionComercial, inicio">
+          <img src="/logo_stacked_color.png" alt="Prospección Comercial" />
         </a>
         <span className="hs-app-header__divider" aria-hidden="true" />
-        <p className="hs-app-header__tagline">Seguridad para el trabajo diario</p>
+        <p className="hs-app-header__tagline">Prospección comercial de pymes</p>
         <span className="hs-app-header__context"><i aria-hidden="true" />Entorno de trabajo</span>
         <button className="hs-app-header__logout" type="button" onClick={handleLogout} disabled={isLoggingOut}>
           {isLoggingOut ? "Cerrando sesión…" : "Cerrar sesión"}
