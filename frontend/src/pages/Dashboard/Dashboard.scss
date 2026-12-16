@@ -1,4 +1,5 @@
-
+/* Origen: hoja de estilos del módulo Dashboard */
+/* Fin: define layout, filtros, mapa, tarjetas, badges por tramo y modal */
 
 .hs-dashboard {
   min-height: 100vh;
@@ -11,7 +12,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
 
     h1 {
@@ -28,7 +29,7 @@
 
   &__split {
     display: grid;
-    grid-template-columns: 1fr 1fr; // 50% mapa / 50% listado
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
     align-items: start;
 
@@ -36,6 +37,50 @@
       grid-template-columns: 1fr;
     }
   }
+}
+
+.hs-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 0.75rem;
+  background: #0b2230;
+  border: 1px solid #1e3a4c;
+  border-radius: 10px;
+}
+
+.hs-filters-bar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 185px;
+
+  label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  select {
+    background: #071923;
+    color: #f8fafc;
+    border: 1px solid #23475c;
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.88rem;
+  }
+}
+
+.hs-filters-bar__actions {
+  margin-left: auto;
+}
+
+.hs-list-sort-note {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  color: #94a3b8;
 }
 
 .hs-domain-search {
@@ -54,14 +99,18 @@
     color: #fff;
   }
 }
-.hs-map-panel {
+
+.hs-map-panel,
+.hs-col-right {
   background: #0b2230;
   border: 1px solid #1e3a4c;
   border-radius: 12px;
   padding: 16px;
+}
+
+.hs-map-panel {
   display: flex;
   flex-direction: column;
-  height: 100%;
 
   &__header {
     display: flex;
@@ -75,15 +124,6 @@
     height: 550px;
   }
 }
-
-.hs-map-panel,
-.hs-col-right {
-  background: #0b2230;
-  border: 1px solid #1e3a4c;
-  border-radius: 12px;
-  padding: 16px;
-}
-
 
 .hs-list-header {
   display: flex;
@@ -113,6 +153,11 @@
   min-width: 0;
   overflow: hidden;
 
+  &--high-lead {
+    border-color: #a855f7;
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35);
+  }
+
   &__top {
     display: flex;
     justify-content: space-between;
@@ -127,6 +172,12 @@
       flex: 1 1 auto;
       overflow-wrap: anywhere;
     }
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
   &__data {
@@ -162,6 +213,35 @@
   padding: 4px 8px;
   border-radius: 999px;
   white-space: nowrap;
+
+  &--tier-high {
+    background: #0369a1;
+    color: #f0f9ff;
+    border: 1px solid #38bdf8;
+  }
+
+  &--tier-mid {
+    background: #0284c7;
+    color: #ffffff;
+    border: 1px solid #7dd3fc;
+  }
+
+  &--tier-low {
+    background: #bae6fd;
+    color: #082f49;
+    border: 1px solid #38bdf8;
+  }
+
+  &--lead-purple {
+    background: #6b21a8;
+    color: #f3e8ff;
+    border: 1px solid #a855f7;
+  }
+
+  &--lead-neutral {
+    background: #1e293b;
+    color: #cbd5e1;
+  }
 }
 
 .hs-btn-primary,

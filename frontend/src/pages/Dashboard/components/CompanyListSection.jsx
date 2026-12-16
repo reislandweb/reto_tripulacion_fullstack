@@ -17,7 +17,6 @@ export default function CompanyListSection({
             ? `Empresas en ${selectedProvince}`
             : "Listado global de empresas"}
         </h2>
-        <span>{visibleCompanies.length} resultados</span>
       </div>
 
       {/* Estados de carga, error o sin resultados */}
@@ -35,13 +34,13 @@ export default function CompanyListSection({
 
       {/* Listado de subtarjetas de empresas */}
       <div className="hs-cards-grid">
-        {visibleCompanies.map((item) => (
-          <CompanyCard
-            key={item._id}
-            company={item}
-            onSelectCompany={onSelectCompany}
-          />
-        ))}
+       {visibleCompanies.map((company, idx) => (
+      <CompanyCard
+        key={company.id || company.dominio || `card-${idx}`}
+        company={company}
+        onSelectCompany={onSelectCompany}
+      />
+    ))}
       </div>
     </section>
   );

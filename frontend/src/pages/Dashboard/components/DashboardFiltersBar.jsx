@@ -1,6 +1,6 @@
 // src/Dashboard/components/DashboardFiltersBar.jsx
-// Origen: estado de filtros (empleados, pack/producto Hotnets, entorno) gestionado en Dashboard.jsx.
-// Fin: renderiza la barra horizontal de filtros encima del mapa y el listado.
+// Origen: estado de filtros gestionado en Dashboard.jsx.
+// Fin: barra de filtros encima del mapa y el listado (empleados, pack/producto Hotnets, entorno).
 
 import {
   EMPLOYEE_RANGE_OPTIONS,
@@ -8,8 +8,8 @@ import {
   ENVIRONMENT_FILTER_OPTIONS,
 } from "../../../utils/dashboardDataMapper.js";
 
-// Origen: props { employeeRange, onEmployeeRangeChange, packOrProduct, onPackOrProductChange, environment, onEnvironmentChange, onResetFilters }.
-// Fin: componente de barra de filtros para el dashboard comercial.
+// Origen: props de filtros y manejadores de cambio.
+// Fin: renderiza controles de filtrado y botón de limpieza si hay filtros activos.
 export default function DashboardFiltersBar({
   employeeRange = "all",
   onEmployeeRangeChange,
@@ -19,8 +19,6 @@ export default function DashboardFiltersBar({
   onEnvironmentChange,
   onResetFilters,
 }) {
-  // Origen: comprueba si algún filtro está activo distinto del valor por defecto.
-  // Fin: habilita el botón de limpiar filtros.
   const hasActiveFilters =
     employeeRange !== "all" || Boolean(packOrProduct) || Boolean(environment);
 
@@ -29,7 +27,7 @@ export default function DashboardFiltersBar({
       className="hs-filters-bar"
       aria-label="Filtros comerciales de empresas"
     >
-      {/* Origen: filtro 1 por rango de empleados */}
+      {/* Origen: filtro por número de empleados */}
       <div className="hs-filters-bar__group">
         <label htmlFor="filter-empleados">Empleados</label>
         <select
@@ -44,9 +42,9 @@ export default function DashboardFiltersBar({
           ))}
         </select>
       </div>
-      {/* Fin filtro 1: empleados */}
+      {/* Fin filtro empleados */}
 
-      {/* Origen: filtro 2 por packs y productos de Hotnets */}
+      {/* Origen: filtro por packs y productos de Hotnets */}
       <div className="hs-filters-bar__group">
         <label htmlFor="filter-pack">Pack / Producto Hotnets</label>
         <select
@@ -61,9 +59,9 @@ export default function DashboardFiltersBar({
           ))}
         </select>
       </div>
-      {/* Fin filtro 2: pack / producto Hotnets */}
+      {/* Fin filtro pack / producto Hotnets */}
 
-      {/* Origen: filtro 3 por entorno (Windows, Mac, Microsoft 365) */}
+      {/* Origen: filtro por entorno tecnológico */}
       <div className="hs-filters-bar__group">
         <label htmlFor="filter-entorno">Entorno</label>
         <select
@@ -78,9 +76,9 @@ export default function DashboardFiltersBar({
           ))}
         </select>
       </div>
-      {/* Fin filtro 3: entorno */}
+      {/* Fin filtro entorno */}
 
-      {/* Origen: botón para restablecer todos los filtros */}
+      {/* Origen: botón para limpiar filtros activos */}
       {hasActiveFilters && (
         <div className="hs-filters-bar__actions">
           <button

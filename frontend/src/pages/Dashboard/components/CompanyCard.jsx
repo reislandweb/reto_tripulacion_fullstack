@@ -1,49 +1,52 @@
 // src/Dashboard/components/CompanyCard.jsx
-// Origen: objeto de empresa normalizado en dashboardDataMapper.js.
-// Fin: renderiza cada tarjeta con los 6 campos solicitados (Dominio, Provincia, Empleados,
-//      Entorno, Pack recomendado y Estado), probabilidad de venta y resaltado morado para alto lead_score.
+// Origen: empresa normalizada en dashboardDataMapper.js.
+// Fin: muestra los 6 datos de la empresa, porcentaje redondo (0-100) con color acorde al tramo
+//      del mapa y resaltado morado para leads con lead_score >= 95.
 
 import { getEmployeeCount } from "../../../utils/companyScoring.js";
 
-// Origen: segmento comercial ("alta", "media", "baja").
-// Fin: etiqueta legible para la probabilidad de venta en el badge superior.
-function formatSegmentBadge(segmento, probability) {
-  const prefix =
-    segmento === "alta"
-      ? "Prob. Alta"
-      : segmento === "media"
-        ? "Prob. Media"
-        : segmento === "baja"
-          ? "Prob. Baja"
-          : "Probabilidad";
+// Origen: porcentaje redondo de 0 a 100.
+// Fin: devuelve etiqueta y clase de color estrictamente acordes al porcentaje visible (0-100).
+function getProbabilityStyleData(probability = 0) {
+  const safePct = Math.max(0, Math.min(100, Math.round(probability)));
 
-  return `${prefix} (${probability ?? 0}%)`;
+  if (safePct >= 80) {
+    return {
+      label: `Prob. Alta (${safePct}%)`,
+      colorClass: "hs-badge--tier-high",
+    };
+  }
+
+  if (safePct >= 50) {
+    return {
+      label: `Prob. Media (${safePct}%)`,
+      colorClass: "hs-badge--tier-mid",
+    };
+  }
+
+  return {
+    label: `Prob. Baja (${safePct}%)`,
+    colorClass: "hs-badge--tier-low",
+  };
 }
 
 // Origen: props { company, onSelectCompany }.
-// Fin: subtarjeta individual de empresa dentro del listado.
+// Fin: tarjeta individual dentro del listado de empresas.
 export default function CompanyCard({ company, onSelectCompany }) {
-  // Origen: número de empleados normalizado.
-  // Fin: valor numérico seguro para mostrar y formatear.
   const employeeCount = getEmployeeCount(company);
-
-  // Origen: indicador de lead_score alto (>= 95).
-  // Fin: aplica el estilo morado a los clientes de mayor potencial.
   const isHighLead = Boolean(company._isHighPotentialLead);
-
+  const probBadge = getProbabilityStyleData(company._saleProbability ?? 0);
   return (
     <article
       className={`hs-company-card ${isHighLead ? "hs-company-card--high-lead" : ""}`}
     >
-      {/* Origen: cabecera de tarjeta con nombre, probabilidad de venta y lead score */}
+      {/* Origen: cabecera con razón social/dominio, probabilidad y lead score */}
       <div className="hs-company-card__top">
         <h3>{company.razon_social || company.dominio || "Sin razón social"}</h3>
 
         <div className="hs-company-card__badges">
-          <span
-            className={`hs-badge hs-badge--${company._segmento || "media"}`}
-          >
-            {formatSegmentBadge(company._segmento, company._saleProbability)}
+          <span className={`hs-badge ${probBadge.colorClass}`}>
+            {probBadge.label}
           </span>
 
           {typeof company._leadScore === "number" && (
@@ -55,52 +58,41 @@ export default function CompanyCard({ company, onSelectCompany }) {
           )}
         </div>
       </div>
-      {/* Fin cabecera de tarjeta */}
+      {/* Fin cabecera */}
 
-      {/* Origen: los 6 campos exactos requeridos en cada tarjeta */}
+      {/* Origen: los 6 campos requeridos en la tarjeta */}
       <dl className="hs-company-card__data">
-        {/* 1. Dominio */}
         <div>
           <dt>Dominio</dt>
           <dd>{company.dominio || "—"}</dd>
         </div>
-
-        {/* 2. Provincia */}
         <div>
           <dt>Provincia</dt>
           <dd>{company.provincia || "—"}</dd>
         </div>
-
-        {/* 3. Empleados */}
         <div>
           <dt>Empleados</dt>
           <dd>
             {employeeCount > 0 ? employeeCount.toLocaleString("es-ES") : "—"}
           </dd>
         </div>
-
-        {/* 4. Entorno (Windows, Mac, Microsoft 365, etc.) */}
         <div>
           <dt>Entorno</dt>
           <dd>{company._entorno || "No especificado"}</dd>
+        
         </div>
-
-        {/* 5. Pack recomendado */}
         <div>
           <dt>Pack recomendado</dt>
           <dd>{company._packLabel || "Sin pack asignado"}</dd>
         </div>
-
-        {/* 6. Estado (procedente de recomendacion.estado en /potenciales) */}
         <div>
           <dt>Estado</dt>
           <dd>{company._estado || "—"}</dd>
         </div>
       </dl>
-      {/* Fin de los 6 campos de la tarjeta */}
+      {/* Fin 6 campos */}
 
-      {/* Origen: botón para abrir el modal con detalle completo y PDF */}
-      {/* Fin: pie de acciones de la tarjeta */}
+      {/* Origen: botón para abrir modal de detalle */}
       <div className="hs-company-card__actions">
         <button
           type="button"
@@ -110,6 +102,7 @@ export default function CompanyCard({ company, onSelectCompany }) {
           + info
         </button>
       </div>
+      {/* Fin botón */}
     </article>
   );
 }
