@@ -17,8 +17,8 @@ Backend/.env.*
 FrontEnd/.env
 FrontEnd/.env.*
 !FrontEnd/.env.example
-Backend/mocks/datosFicticios.json
-FrontEnd/src/data/mockCompaniesAllProvinces.js
+/backend/mocks/datosFicticios.json
+/frontEnd/src/data/mockCompaniesAllProvinces.js
 
 # Builds y salidas de compilación (Vite / Node)
 dist/
