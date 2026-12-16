@@ -139,6 +139,19 @@ const loginValidation = [
     .withMessage("Introduce un correo electrónico válido")
     .normalizeEmail({
       gmail_remove_dots: false,
+    })
+    .custom((value) => {
+      const allowedDomain = (process.env.ALLOWED_DOMAIN || "")
+        .trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+      const emailDomain = value.slice(value.lastIndexOf("@") + 1).toLowerCase();
+
+      if (!allowedDomain || emailDomain !== allowedDomain) {
+        throw new Error("Introduce un correo electrónico válido");
+      }
+
+      return true;
     }),
 
   body("password")
