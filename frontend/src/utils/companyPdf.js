@@ -1,57 +1,82 @@
-// Recibe los datos de la empresa y los valores calculados para generar una vista lista para guardar como PDF
+const displayValue = (value) => {
+  if (value === null || value === undefined || value === "") return "—";
+  return typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+};
+
+const appendMetaItem = (document, container, label, value) => {
+  const item = document.createElement("span");
+  const labelElement = document.createElement("strong");
+  labelElement.textContent = `${label}: `;
+  item.append(labelElement, document.createTextNode(displayValue(value)));
+  container.append(item, document.createTextNode(" · "));
+};
+
+// Genera una ficha imprimible. Los datos se insertan como texto, nunca como HTML.
 export function downloadCompanyPdf(company, env, score, priority) {
-  // Abrimos una ventana emergente nueva donde montaremos la ficha limpia
   const printWindow = window.open("", "_blank", "width=850,height=700");
-  // Si el navegador bloqueó el popup, abortamos de forma segura
   if (!printWindow) return;
 
-  // Construimos las filas de la tabla con todos los campos originales del JSON (sin los campos internos con "_")
-  const rowsHtml = Object.entries(company)
+  const document = printWindow.document;
+  const title = company.razon_social || company.dominio || "Empresa sin razón social";
+
+  document.documentElement.lang = "es";
+  document.title = `Ficha empresa - ${displayValue(title)}`;
+
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "/company-print.css";
+  stylesheet.addEventListener("load", () => printWindow.print(), { once: true });
+  stylesheet.addEventListener("error", () => printWindow.print(), { once: true });
+  document.head.replaceChildren(stylesheet);
+
+  const body = document.createElement("body");
+  body.className = "pdf-body";
+
+  const heading = document.createElement("h1");
+  heading.className = "pdf-title";
+  heading.textContent = displayValue(title);
+  body.append(heading);
+
+  const metadata = document.createElement("p");
+  metadata.className = "pdf-meta";
+  appendMetaItem(document, metadata, "Dominio", company.dominio);
+  appendMetaItem(document, metadata, "Provincia", company.provincia);
+  appendMetaItem(document, metadata, "Entorno", env);
+  appendMetaItem(document, metadata, "Prioridad", `${displayValue(priority)} (${displayValue(score)}/100)`);
+  if (metadata.lastChild?.textContent === " · ") metadata.lastChild.remove();
+  body.append(metadata);
+
+  const table = document.createElement("table");
+  table.className = "pdf-table";
+  const tableBody = document.createElement("tbody");
+
+  Object.entries(company)
     .filter(([key]) => !key.startsWith("_"))
-    .map(([key, value]) => {
-      // Si el valor es un objeto o array, lo serializamos legiblemente; si no, lo convertimos a texto
-      const formatted =
-        typeof value === "object" && value !== null
-          ? `<pre class="pdf-pre">${JSON.stringify(value, null, 2)}</pre>`
-          : String(value ?? "—");
+    .forEach(([key, value]) => {
+      const row = document.createElement("tr");
+      const header = document.createElement("th");
+      header.className = "pdf-th";
+      header.textContent = key;
 
-      return `
-        <tr>
-          <th class="pdf-th">${key}</th>
-          <td class="pdf-td">${formatted}</td>
-        </tr>
-      `;
-    })
-    .join("");
+      const cell = document.createElement("td");
+      cell.className = "pdf-td";
 
-  // Escribimos el documento HTML completo en la nueva ventana vinculando la hoja de estilos pública
-  printWindow.document.write(`
-    <!doctype html>
-    <html lang="es">
-      <head>
-        <meta charset="utf-8" />
-        <title>Ficha empresa - ${company.razon_social || company.dominio}</title>
-        <link rel="stylesheet" href="/company-print.css" />
-      </head>
-      <body class="pdf-body">
-        <h1 class="pdf-title">${company.razon_social || "Empresa sin razón social"}</h1>
-        <p class="pdf-meta">
-          <strong>Dominio:</strong> ${company.dominio || "—"} |
-          <strong>Provincia:</strong> ${company.provincia || "—"} |
-          <strong>Entorno:</strong> ${env} |
-          <strong>Prioridad:</strong> ${priority} (${score}/100)
-        </p>
-        <table class="pdf-table">
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </body>
-    </html>
-  `);
+      if (typeof value === "object" && value !== null) {
+        const pre = document.createElement("pre");
+        pre.className = "pdf-pre";
+        pre.textContent = displayValue(value);
+        cell.append(pre);
+      } else {
+        cell.textContent = displayValue(value);
+      }
 
-  // Cerramos el flujo de escritura del documento para que el navegador termine de parsearlo
-  printWindow.document.close();
-  // Ponemos el foco en la ventana nueva
+      row.append(header, cell);
+      tableBody.append(row);
+    });
+
+  table.append(tableBody);
+  body.append(table);
+  document.body.replaceWith(body);
+
   printWindow.focus();
-  // Lanzamos el diálogo de impresión del navegador (desde donde el usuario puede elegir "Guardar como PDF")
-  printWindow.print();
 }

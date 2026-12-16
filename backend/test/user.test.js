@@ -17,7 +17,7 @@ const app = require('../app');
 // Configuración y helpers
 // ─────────────────────────────────────────────────────────────
 const BASE_URL = '/api/user';
-const VALID_DOMAIN = 'hornetsecurity.com';
+const VALID_DOMAIN = 'prospeccioncomercial.com';
 const VALID_PASSWORD = 'Password123!';
 
 // Correo único por ejecución para evitar colisiones en PostgreSQL
@@ -101,7 +101,7 @@ describe('User API', () => {
       createdUsers.push(user);
     });
 
-    test('rechaza un correo que no pertenece a @hornetsecurity.com (403)', async () => {
+    test('rechaza un correo que no pertenece a @prospeccioncomercial.com (403)', async () => {
       const res = await request(app)
         .post(`${BASE_URL}/signup`)
         .send(buildUser({ email: 'usuario@gmail.com' }));

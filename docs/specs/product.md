@@ -1,4 +1,4 @@
-# Hornetsecurity App — Product Spec
+# Prospección comercial App — Product Spec
 
 > **¿Para qué sirve este documento?**
 > Es la "brújula" del proyecto. Define **qué problema resolvemos, para quién y qué queda fuera**.

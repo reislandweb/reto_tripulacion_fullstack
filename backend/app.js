@@ -42,4 +42,6 @@ app.use("/api/data", dataRoutes);
 app.use(error404);
 app.use(errorHandler);
 
+app.set("trust proxy", 1)
+
 module.exports = app;
