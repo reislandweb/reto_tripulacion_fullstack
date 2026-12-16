@@ -1,152 +1,101 @@
-// Hooks de React: useEffect para sincronizar con el backend, useState para estado local y useMemo para cálculos derivados
+// src/Dashboard/Dashboard.jsx
+// Origen: /api/v1/potenciales, /api/v1/empresas, /api/v1/mapa-calor y mocks de respaldo.
+// Fin: orquesta el estado global, carga todas las empresas de la provincia seleccionada,
+//      aplica los filtros superiores y entrega el listado ordenado a CompanyListSection.
+
 import { useEffect, useMemo, useState } from "react";
-// Datos ficticios con empresas distribuidas por provincias para probar el mapa y los filtros
 import { MOCK_COMPANIES_ALL_PROVINCES } from "../../data/mockCompaniesAllProvinces.js";
-// Servicio de acceso a las rutas de Data del backend (/data/potenciales, /data/mapa-calor, etc.)
 import dataService from "../../services/data.service.js";
-// Componente hijo que pinta el mapa de calor de España con ECharts
-import DashboardHeatmap from "./components/DashboardHeatmap.jsx";
-// Componente hijo con la cabecera superior y el buscador por dominio
-import DashboardTopbar from "./components/DashboardTopbar.jsx";
-// Componente hijo con el listado de empresas y sus estados
-import CompanyListSection from "./components/CompanyListSection.jsx";
-// Componente hijo con el modal de detalle de empresa y exportación a PDF
-import CompanyDetailModal from "./components/CompanyDetailModal.jsx";
-// Utilidad externa que genera y abre la ficha imprimible para descargar como PDF
-import { downloadCompanyPdf } from "../../utils/companyPdf.js";
-// Utilidades de cálculo de score, prioridad, enriquecimiento y estadísticas provinciales
 import {
-  enrichCompanies,
-  buildProvinceStats,
-} from "../../utils/companyScoring.js";
-// Hoja de estilos externa (sin CSS inline en JSX)
+  normalizeCompanyRecord,
+  buildHeatmapStatsByNotaMedia,
+  filterAndSortCompanies,
+} from "../../utils/dashboardDataMapper.js";
+import { downloadCompanyPdf } from "../../utils/companyPdf.js";
+import DashboardTopbar from "./components/DashboardTopbar.jsx";
+import DashboardFiltersBar from "./components/DashboardFiltersBar.jsx";
+import DashboardHeatmap from "./components/DashboardHeatmap.jsx";
+import CompanyListSection from "./components/CompanyListSection.jsx";
+import CompanyDetailModal from "./components/CompanyDetailModal.jsx";
 import "./Dashboard.scss";
 
-// Adapta un registro de la API ({ empresa, recomendacion, nota_producto } o fila plana) al formato de empresa esperado
-function normalizeApiCompany(raw, idx = 0) {
-  if (!raw || typeof raw !== "object") return null;
+// Origen: respuesta cruda de /potenciales o /empresas.
+// Fin: extrae array de registros y lo normaliza.
+function extractNormalizedList(response) {
+  const rawList = Array.isArray(response?.datos)
+    ? response.datos
+    : Array.isArray(response)
+      ? response
+      : [];
 
-  const emp =
-    raw.empresa && typeof raw.empresa === "object" ? raw.empresa : raw;
-  const rec =
-    raw.recomendacion && typeof raw.recomendacion === "object"
-      ? raw.recomendacion
-      : {};
-  const explicitNote =
-    typeof raw.nota_producto === "number"
-      ? raw.nota_producto
-      : typeof raw["nota producto"] === "number"
-        ? raw["nota producto"]
-        : null;
-
-  return {
-    ...emp,
-    id: emp.id || emp.dominio || rec.dominio || `company-${idx}`,
-    dominio: emp.dominio || rec.dominio || "",
-    razon_social: emp.razon_social || emp.dominio || "Sin razón social",
-    provincia: emp.provincia || "",
-    sector: emp.sector || "",
-    empleados: emp.empleados ?? null,
-    // Conservamos datos de recomendación/nota si la API los envía para usarlos al enriquecer o en el modal
-    _apiScore:
-      typeof rec.lead_score === "number" ? rec.lead_score : explicitNote,
-    _apiSegmento: rec.segmento || null,
-    _apiNba: rec.nba || null,
-    _apiPlan: rec.plan_recomendado || null,
-    _recomendacion: Object.keys(rec).length ? rec : null,
-  };
+  return rawList
+    .map((item, index) => normalizeCompanyRecord(item, index))
+    .filter(Boolean);
 }
 
-// Agrupa las celdas de /data/mapa-calor (por provincia + sector) al formato que espera DashboardHeatmap
-function buildStatsFromHeatmapApi(rows = []) {
-  if (!Array.isArray(rows) || rows.length === 0) return [];
-
-  const grouped = new Map();
-
-  for (const row of rows) {
-    const prov = (row?.provincia || "").trim();
-    if (!prov) continue;
-
-    const count = Number(row?.empresas_llamar) || 0;
-    const highCount = Number(row?.segmento_alta) || 0;
-    const avgNote = Number(row?.nota_media) || 0;
-
-    if (!grouped.has(prov)) {
-      grouped.set(prov, {
-        name: prov,
-        total: 0,
-        highCount: 0,
-        weightedScoreSum: 0,
-      });
-    }
-
-    const current = grouped.get(prov);
-    current.total += count;
-    current.highCount += highCount;
-    current.weightedScoreSum += avgNote * count;
-  }
-
-  return Array.from(grouped.values()).map((entry) => ({
-    name: entry.name,
-    value:
-      entry.total > 0
-        ? Math.round(entry.weightedScoreSum / entry.total)
-        : 0,
-    total: entry.total,
-    highCount: entry.highCount,
-  }));
-}
-
+// Origen: componente raíz del módulo Dashboard.
+// Fin: coordina mapa de calor, filtros, listado global/provincial y modal de detalle.
 export default function Dashboard() {
-  // Estado principal inicializado con los mocks locales como respaldo seguro
+  // Origen: estados principales de datos y selección.
+  // Fin: almacenan empresas, mapa de calor, provincia activa y búsqueda por dominio.
   const [companies, setCompanies] = useState(MOCK_COMPANIES_ALL_PROVINCES);
-  // Filas crudas devueltas por GET /data/mapa-calor cuando el backend responda
   const [heatmapRows, setHeatmapRows] = useState([]);
-  // Estado con la provincia seleccionada en el mapa ("" = vista global sin filtrar por provincia)
   const [selectedProvince, setSelectedProvince] = useState("");
-  // Estado con el texto de búsqueda por dominio
   const [domainQuery, setDomainQuery] = useState("");
-  // Estado con la empresa abierta en el modal "+ info" (null = modal cerrado)
   const [selectedCompany, setSelectedCompany] = useState(null);
-  // Estado de carga mientras se consultan las rutas del backend
   const [loading, setLoading] = useState(false);
-  // Estado de error de carga cuando falla la petición a la API
   const [loadError, setLoadError] = useState(false);
 
-  // Consulta las rutas de Data en el backend y actualiza los datos cuando haya respuesta válida
+  // Origen: estados de la nueva barra de filtros superior.
+  // Fin: controlan empleados, pack/producto Hotnets y entorno.
+  const [employeeRange, setEmployeeRange] = useState("all");
+  const [packOrProduct, setPackOrProduct] = useState("");
+  const [environment, setEnvironment] = useState("");
+
+  // Origen: carga inicial de /potenciales, /empresas y /mapa-calor.
+  // Fin: alimenta el listado global y las estadísticas provinciales de nota_media.
   useEffect(() => {
     let isMounted = true;
 
-    async function fetchDashboardData() {
+    async function loadInitialData() {
       setLoading(true);
       setLoadError(false);
 
       try {
-        // Pedimos potenciales (oportunidades ordenadas por lead_score) y celdas del mapa de calor
-        const [potencialesRes, heatmapRes] = await Promise.all([
-          dataService.getDataPotenciales({
-                                        limit: 200,
-                                        offset: 0,
-                                        segmento: "alta", // o "media" / "baja"
-                                        }),
-          dataService.getDataMapaCalor(),
+        const [potencialesRes, empresasRes, heatmapRes] = await Promise.all([
+          dataService.getDataPotenciales({ limit: 200, offset: 0 }),
+          dataService.getDataEmpresas({ limit: 200, offset: 0 }),
+          dataService.getDataMapaCalor(
+            packOrProduct ? { producto: packOrProduct } : {}
+          ),
         ]);
 
         if (!isMounted) return;
 
-        const rawList = Array.isArray(potencialesRes?.datos)
-          ? potencialesRes.datos
-          : Array.isArray(potencialesRes)
-            ? potencialesRes
-            : [];
+        const potencialesList = extractNormalizedList(potencialesRes);
+        const empresasList = extractNormalizedList(empresasRes);
 
-        const normalizedList = rawList
-          .map((item, idx) => normalizeApiCompany(item, idx))
-          .filter(Boolean);
+        // Combinamos potenciales (con recomendación/estado/probabilidad) y catálogo de empresas
+        const mergedMap = new Map();
+        for (const emp of empresasList) {
+          mergedMap.set((emp.dominio || emp.id).toLowerCase(), emp);
+        }
+        for (const pot of potencialesList) {
+          const key = (pot.dominio || pot.id).toLowerCase();
+          const prev = mergedMap.get(key) || {};
+          mergedMap.set(key, {
+            ...prev,
+            ...pot,
+            _entorno:
+              pot._entorno !== "No especificado"
+                ? pot._entorno
+                : prev._entorno || "No especificado",
+          });
+        }
 
-        // Si el backend ya devuelve datos reales, reemplazamos los mocks; si viene vacío, mantenemos mocks
-        if (normalizedList.length > 0) {
-          setCompanies(normalizedList);
+        const mergedList = Array.from(mergedMap.values());
+        if (mergedList.length > 0) {
+          setCompanies(mergedList);
         }
 
         if (Array.isArray(heatmapRes?.datos)) {
@@ -154,99 +103,135 @@ export default function Dashboard() {
         }
       } catch {
         if (!isMounted) return;
-        // Mantenemos los mocks cargados para no dejar la pantalla vacía mientras se estabiliza la API
         setLoadError(true);
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     }
 
-    fetchDashboardData();
-
+    loadInitialData();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [packOrProduct]);
 
-  // Enriquecemos cada empresa con identificador único, score, prioridad y entorno legible
-  const enrichedCompanies = useMemo(() => {
-    const baseEnriched = enrichCompanies(companies);
+  // Origen: cambio de provincia seleccionada en el mapa.
+  // Fin: consulta todas las empresas de esa provincia en /potenciales y /empresas.
+  useEffect(() => {
+    if (!selectedProvince) return;
+    let isMounted = true;
 
-    // Si la API trae lead_score/nota_producto o segmento, respetamos ese valor en _score y _priority
-    return baseEnriched.map((item) => {
-      const score =
-        typeof item._apiScore === "number"
-          ? Math.max(0, Math.min(100, Math.round(item._apiScore)))
-          : item._score;
+    async function loadProvinceCompanies() {
+      setLoading(true);
+      try {
+        const [provPotRes, provEmpRes] = await Promise.all([
+          dataService.getDataPotenciales({
+            provincia: selectedProvince,
+            producto: packOrProduct || undefined,
+            limit: 500,
+            offset: 0,
+          }),
+          dataService.getDataEmpresas({
+            provincia: selectedProvince,
+            limit: 500,
+            offset: 0,
+          }),
+        ]);
 
-      const priority =
-        item._apiSegmento === "alta"
-          ? "Alta oportunidad"
-          : item._apiSegmento === "media"
-            ? "Media oportunidad"
-            : item._apiSegmento === "baja"
-              ? "Baja oportunidad"
-              : item._priority;
+        if (!isMounted) return;
 
-      const environment =
-        item._apiNba || item._apiPlan
-          ? `${item._apiNba || ""}${item._apiNba && item._apiPlan ? " · " : ""}${item._apiPlan || ""}`
-          : item._environment;
+        const provPot = extractNormalizedList(provPotRes);
+        const provEmp = extractNormalizedList(provEmpRes);
+        const combinedProv = [...provPot, ...provEmp];
 
-      return {
-        ...item,
-        _score: score,
-        _priority: priority,
-        _environment: environment,
-      };
-    });
-  }, [companies]);
+        if (combinedProv.length > 0) {
+          setCompanies((current) => {
+            const others = current.filter(
+              (c) =>
+                (c.provincia || "").trim().toLowerCase() !==
+                selectedProvince.trim().toLowerCase()
+            );
+            const dedup = new Map();
+            for (const item of [...combinedProv, ...others]) {
+              dedup.set((item.dominio || item.id).toLowerCase(), item);
+            }
+            return Array.from(dedup.values());
+          });
+        }
+      } catch {
+        if (!isMounted) return;
+        setLoadError(true);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
 
-  // Usa las cifras agregadas de /data/mapa-calor si están disponibles; si no, las calcula desde las empresas
-  const provinceStats = useMemo(() => {
-    const apiStats = buildStatsFromHeatmapApi(heatmapRows);
-    return apiStats.length > 0
-      ? apiStats
-      : buildProvinceStats(enrichedCompanies);
-  }, [heatmapRows, enrichedCompanies]);
+    loadProvinceCompanies();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedProvince, packOrProduct]);
 
-  // Filtra por provincia y dominio, y ordena de mayor a menor oportunidad de venta
-  const visibleCompanies = useMemo(() => {
-    const cleanDomain = domainQuery.trim().toLowerCase();
-    const cleanProvince = selectedProvince.trim().toLowerCase();
+  // Origen: heatmapRows de /mapa-calor.
+  // Fin: estadísticas provinciales basadas en nota_media para pintar todos los segmentos.
+  const provinceStats = useMemo(
+    () => buildHeatmapStatsByNotaMedia(heatmapRows),
+    [heatmapRows]
+  );
 
-    return enrichedCompanies
-      .filter((item) => {
-        // Filtra por provincia si hay una seleccionada
-        const matchesProvince =
-          !cleanProvince ||
-          (item.provincia || "").trim().toLowerCase() === cleanProvince;
+  // Origen: companies y filtros activos.
+  // Fin: listado final filtrado y ordenado por empleados y probabilidad de venta real.
+  const visibleCompanies = useMemo(
+    () =>
+      filterAndSortCompanies(companies, {
+        province: selectedProvince,
+        domainQuery,
+        employeeRange,
+        packOrProduct,
+        environment,
+      }),
+    [
+      companies,
+      selectedProvince,
+      domainQuery,
+      employeeRange,
+      packOrProduct,
+      environment,
+    ]
+  );
 
-        // Filtra por coincidencia parcial en el dominio si el usuario escribió algo
-        const matchesDomain =
-          !cleanDomain ||
-          (item.dominio || "").toLowerCase().includes(cleanDomain);
-
-        return matchesProvince && matchesDomain;
-      })
-      // Orden descendente por _score: primero las de mayor oportunidad
-      .sort((a, b) => b._score - a._score);
-  }, [enrichedCompanies, selectedProvince, domainQuery]);
+  // Origen: clic en "Limpiar filtros".
+  // Fin: restablece empleados, pack/producto, entorno y provincia.
+  function handleResetFilters() {
+    setEmployeeRange("all");
+    setPackOrProduct("");
+    setEnvironment("");
+    setSelectedProvince("");
+    setDomainQuery("");
+  }
 
   return (
     <div className="hs-dashboard">
-      {/* Cabecera superior con título, estado del filtro y buscador por dominio */}
+      {/* Origen: cabecera superior y buscador por dominio */}
       <DashboardTopbar
         selectedProvince={selectedProvince}
         domainQuery={domainQuery}
         onDomainChange={setDomainQuery}
       />
 
-      {/* Layout principal dividido en dos columnas (50% mapa / 50% listado) */}
+      {/* Origen: barra de filtros encima del mapa y del listado */}
+      <DashboardFiltersBar
+        employeeRange={employeeRange}
+        onEmployeeRangeChange={setEmployeeRange}
+        packOrProduct={packOrProduct}
+        onPackOrProductChange={setPackOrProduct}
+        environment={environment}
+        onEnvironmentChange={setEnvironment}
+        onResetFilters={handleResetFilters}
+      />
+
+      {/* Origen: división principal en mapa (izquierda) y listado (derecha) */}
       <main className="hs-dashboard__split">
-        {/* Mitad izquierda: mapa interactivo por provincias */}
         <section className="hs-col-left" aria-label="Mapa de España">
           <DashboardHeatmap
             provinceStats={provinceStats}
@@ -255,7 +240,6 @@ export default function Dashboard() {
           />
         </section>
 
-        {/* Mitad derecha: listado global o filtrado por provincia */}
         <CompanyListSection
           visibleCompanies={visibleCompanies}
           selectedProvince={selectedProvince}
@@ -264,17 +248,18 @@ export default function Dashboard() {
           onSelectCompany={setSelectedCompany}
         />
       </main>
+      {/* Fin división principal */}
 
-      {/* Modal con toda la información de la empresa y descarga de PDF */}
+      {/* Origen: modal de detalle y descarga de PDF */}
       <CompanyDetailModal
         company={selectedCompany}
         onClose={() => setSelectedCompany(null)}
         onDownloadPdf={(company) =>
           downloadCompanyPdf(
             company,
-            company._environment,
-            company._score,
-            company._priority
+            company._entorno,
+            company._saleProbability,
+            company._segmento
           )
         }
       />

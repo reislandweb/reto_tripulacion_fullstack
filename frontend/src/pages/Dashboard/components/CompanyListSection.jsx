@@ -1,5 +1,5 @@
 // Componente hijo que pinta cada subtarjeta de empresa
-import CompanyCard from "./CompanyCard.jsx";
+import CompanyCard from "./companyCard.jsx";
 
 // Mitad derecha: listado global o filtrado por provincia con sus estados
 export default function CompanyListSection({
