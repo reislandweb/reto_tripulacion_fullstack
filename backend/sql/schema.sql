@@ -15,3 +15,11 @@ CREATE TABLE IF NOT EXISTS cache (
     data JSONB NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
+
+-- Situación comercial de cada empresa (F-07 simplificada). Una fila por dominio.
+CREATE TABLE IF NOT EXISTS sales_status (
+    domain VARCHAR(255) PRIMARY KEY,
+    status VARCHAR(20) NOT NULL DEFAULT 'to_call'
+        CHECK (status IN ('to_call', 'follow_up', 'interested', 'sold', 'discarded')),
+    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);

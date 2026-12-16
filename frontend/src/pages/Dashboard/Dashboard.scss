@@ -333,3 +333,37 @@
   background: #1e293b;
   color: #cbd5e1;
 }
+
+.hs-sales-status {
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--hs-azure-blue);
+  border-radius: 8px;
+
+  legend {
+    padding: 0 6px;
+    font-weight: 600;
+  }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: var(--hs-azure-blue);
+  }
+
+  &__message {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+  }
+}

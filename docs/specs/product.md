@@ -78,7 +78,7 @@ Ciber ──► revisa y aprueba todas nuestras PRs
 
 - **Data nos da:** empresas, señales técnicas (proveedor de correo, competidor…), notas por producto y recomendación (estado, lead score, producto a ofrecer).
   Mientras no esté la API, usamos `backend/services/datosFicticios.json`.
-- **Nosotros podríamos darle a Data:** los resultados de llamadas registrados, por si les sirven para mejorar el modelo.
+- **Nosotros podríamos darle a Data:** el estado comercial de cada empresa (vendida, descartada…), por si les sirve para mejorar el modelo.
 - **Ciber nos da:** la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-leads/blob/main/docs/GUIA_SEGURIDAD.md), la checklist de la plantilla de PR y los análisis automáticos en GitHub. Lo que nos afecta está recogido en `features.md`.
 
 El detalle técnico de qué se intercambia irá en `contracts.md`.
@@ -112,13 +112,14 @@ La ficha de empresa la monta el back juntando ambas fuentes, unidas por el **dom
 **Por qué:** con D-02 nuestra BD solo tiene unas pocas tablas pequeñas y relacionadas (una llamada pertenece a un usuario). PostgreSQL ya está montado y conectado con la tabla `users`, y usar una sola BD evita duplicar conexión, despliegue y revisión de seguridad.
 **Descartado:** usar Mongo, solo o junto a PostgreSQL.
 
-### D-04 · La situación de una empresa sale de sus llamadas — 🟢 aprobada (12/12/2026)
-No hay un selector de estado aparte. El comercial registra el resultado de cada llamada y el back calcula con él en qué pestaña del dashboard va la empresa (detalle en F-07 y F-08b de `features.md`).
+### D-04 · La situación comercial se elige en la ficha — 🟢 aprobada (16/12/2026) (cambia la versión del 12/12/2026)
+El comercial marca en la ficha de la empresa su situación comercial con un selector de opciones. Se guarda una fila por dominio en la tabla `sales_status`. Si una empresa no tiene fila, está "por llamar". El historial de llamadas con notas queda para la segunda parte (F-07b en `features.md`) y ya no decide la situación.
 No hay que confundir dos datos distintos:
 - **Recomendación de Data** (`llamar`, `nutrir`, `excluir_grupo`, `sin_datos`): lo que el algoritmo aconseja. No la modificamos.
 - **Situación comercial** (por llamar, seguimiento, interesada, vendida, descartada): lo que ha pasado de verdad con la empresa. Es nuestra.
 
-**Por qué:** el comercial apunta las cosas una sola vez, y la lista y la ficha no pueden contradecirse porque leen el mismo dato.
+**Por qué:** por falta de tiempo, un selector es mucho más sencillo de hacer y de usar que calcular la situación a partir del historial de llamadas. Además, la lista y la ficha no pueden contradecirse porque leen el mismo dato.
+**Descartado (por ahora):** calcular la situación a partir del resultado de cada llamada (la versión anterior de esta decisión).
 
 ### D-05 · Tres roles: `admin`, `sales` y `user` — 🟢 aprobada (12/12/2026)
 

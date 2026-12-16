@@ -53,7 +53,8 @@ Cada feature se convierte en una (o varias) tarjetas de Trello. La tarjeta lleva
 | F-04 | Mapa de calor por provincia | Mapa de España coloreado según cuántas empresas hay que llamar en cada provincia. | Must |
 | F-05 | Filtro por producto | El mapa cuenta solo las empresas a las que conviene ofrecer el producto elegido. Sirve para "campañas de un producto". | Must |
 | F-06 | Lista de empresas por provincia | Al pulsar una provincia, lista de sus empresas ordenadas por lead score, con acceso a la ficha. | Must |
-| F-07 | Registro de llamadas | En la ficha, formulario para apuntar una llamada (productos ofrecidos, resultado, notas) y listado del historial. | Must |
+| F-07a | Estado comercial | En la ficha, el comercial marca la situación de la empresa: por llamar, seguimiento, interesada, vendida o descartada. | Must ✅ |
+| F-07b | Notas de llamadas | En la ficha, añadir notas de cada llamada y ver su historial. | Should (si da tiempo) |
 | F-08a | Lista de próximas llamadas | Lo primero del dashboard, antes del filtro y el mapa: empresas a las que llamar, por lead score, con los productos que ofrecer. | Must |
 | F-08b | Pestañas de la lista | Separa las empresas según su situación: por llamar, seguimiento, interesadas, vendidas y descartadas. | Must (la última en hacerse) |
 | F-09 | Más filtros del mapa | Por **estado del lead** (ver también las de `nutrir`) y por **proveedor de correo** (M365, Google, pasarela…). Útil para "campañas contra un competidor". | Should (ronda 2) |
@@ -182,31 +183,41 @@ Salen de la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-le
 
 **Depende de:** F-03, F-04, F-05 · **Prioridad:** Must
 
-### F-07 · Registro de llamadas
+### F-07a · Estado comercial
 
-**Como** comercial, **quiero** apuntar en la ficha qué ha pasado en cada llamada, **para** saber en qué punto está cada empresa.
+**Como** comercial, **quiero** marcar en la ficha en qué punto está cada empresa, **para** saber con cuáles he hablado y cómo ha ido.
 
-| Resultado | Cuándo se usa | Dato extra obligatorio |
-|---|---|---|
-| `sin_respuesta` | No han contestado | — |
-| `volver_a_llamar` | Piden que se les llame más adelante | Fecha de la próxima llamada |
-| `interesado` | Les interesa, pero aún no han comprado | — |
-| `vendido` | Se ha cerrado la venta | Productos vendidos |
-| `no_interesado` | Rechazan la oferta | — |
+| Valor guardado | Texto en pantalla |
+|---|---|
+| `to_call` | Por llamar (si la empresa no tiene estado guardado) |
+| `follow_up` | Seguimiento |
+| `interested` | Interesada |
+| `sold` | Vendida |
+| `discarded` | Descartada |
 
 **Criterios de aceptación**
-- [ ] El formulario está en la ficha de la empresa y pide productos ofrecidos, resultado y notas (opcionales).
-- [ ] Se pueden marcar varios productos en la misma llamada.
-- [ ] Los productos recomendados por Data (`nba` y `siguientes_productos`) aparecen ya marcados.
-- [ ] Cada llamada tiene un único resultado, elegido de la tabla anterior.
-- [ ] No se puede guardar si falta el resultado o su dato extra obligatorio.
-- [ ] Al guardar se registran también el dominio, el usuario y la fecha. El usuario se toma de la sesión, no de lo que envía el front.
-- [ ] El back solo acepta los resultados de la tabla y los 6 productos conocidos, y limita la longitud de las notas.
-- [ ] Todos los comerciales ven las llamadas de una empresa, con el nombre de quien hizo cada una (ver D-06).
-- [ ] La llamada nueva aparece en el historial de la ficha sin recargar la página.
-- [ ] El historial muestra las llamadas de la más reciente a la más antigua.
+- [x] Al abrir la ficha (botón **+info**) aparece el estado comercial como opciones de selección única.
+- [x] Si la empresa no tiene estado guardado, aparece marcado "Por llamar".
+- [x] Al marcar una opción se guarda sin pulsar ningún botón, y se muestra "Guardado" o un mensaje de error.
+- [x] Al cerrar y volver a abrir la ficha, se mantiene el estado guardado.
+- [x] Se guarda un único estado por dominio, en la tabla `sales_status`.
+- [x] `GET` y `PUT /api/sales-status/:domain` exigen sesión y rol `admin` o `sales`.
+- [x] El back valida el dominio y solo acepta los 5 valores de la tabla. La BD también los restringe con un `CHECK`.
 
-**Depende de:** F-01, F-03 · **Prioridad:** Must
+**Depende de:** F-01, F-03 · **Prioridad:** Must · **Estado:** hecha (16/12/2026)
+
+### F-07b · Notas de llamadas
+
+**Como** comercial, **quiero** apuntar en la ficha notas de cada llamada, **para** recordar qué se habló con la empresa.
+
+**Criterios de aceptación**
+- [ ] En la ficha hay un campo de texto para añadir una nota de llamada.
+- [ ] Al guardar se registran también el dominio, el usuario y la fecha. El usuario se toma de la sesión, no de lo que envía el front.
+- [ ] El back exige que la nota no esté vacía y limita su longitud.
+- [ ] La ficha muestra el historial de notas, de la más reciente a la más antigua, con quien escribió cada una (ver D-06).
+- [ ] La nota nueva aparece en el historial sin recargar la página.
+
+**Depende de:** F-07a · **Prioridad:** Should (se hace si da tiempo)
 
 ### F-08a · Lista de próximas llamadas
 
@@ -224,24 +235,21 @@ Salen de la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-le
 
 ### F-08b · Pestañas de la lista
 
-**Como** comercial, **quiero** separar las empresas según cómo han ido las llamadas, **para** no volver a ver como pendientes las que ya he trabajado.
+**Como** comercial, **quiero** separar las empresas según su estado comercial, **para** no volver a ver como pendientes las que ya he trabajado.
 
-| Último resultado (sin contar `sin_respuesta`) | Pestaña |
+| Estado comercial (F-07a) | Pestaña |
 |---|---|
-| Ninguno | **Por llamar** |
-| `volver_a_llamar` | **Seguimiento** |
-| `interesado` | **Interesadas** |
-| `vendido` | **Vendidas** |
-| `no_interesado` | **Descartadas** |
+| `to_call` o sin estado | **Por llamar** |
+| `follow_up` | **Seguimiento** |
+| `interested` | **Interesadas** |
+| `sold` | **Vendidas** |
+| `discarded` | **Descartadas** |
 
 **Criterios de aceptación**
 - [ ] El dashboard abre en la pestaña "Por llamar".
 - [ ] Cada empresa está en una sola pestaña, según la tabla anterior.
-- [ ] Una llamada `sin_respuesta` no cambia a la empresa de pestaña.
-- [ ] Al registrar una llamada en la ficha y volver al dashboard, la empresa está en su nueva pestaña.
-- [ ] "Seguimiento" se ordena por fecha de próxima llamada, la más cercana primero.
-- [ ] "Vendidas" muestra los productos vendidos.
-- [ ] Las empresas con llamadas registradas aparecen en su pestaña aunque Data no las recomendara `llamar`.
+- [ ] Al cambiar el estado en la ficha y volver al dashboard, la empresa está en su nueva pestaña.
+- [ ] Las empresas con estado guardado aparecen en su pestaña aunque Data no las recomendara `llamar`.
 - [ ] La ficha y la lista por provincia (F-06) muestran la misma situación que la pestaña.
 
-**Depende de:** F-07, F-08a · **Prioridad:** Must, pero se hace cuando el resto de Must esté terminado
+**Depende de:** F-07a, F-08a · **Prioridad:** Must, pero se hace cuando el resto de Must esté terminado
