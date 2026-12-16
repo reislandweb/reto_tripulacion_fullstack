@@ -72,13 +72,7 @@
 
   &__canvas {
     width: 100%;
-    height: 620px;
-
-    // Sobrescribimos el height: 300px que pone echarts-for-react por defecto
-    .hs-map-panel__chart {
-      width: 100% !important;
-      height: 100% !important;
-    }
+    height: 550px;
   }
 }
 
@@ -259,15 +253,6 @@
       white-space: pre-wrap;
       font-size: 0.8rem;
     }
-  }
-}
-.hs-map-panel__canvas {
-  width: 100%;
-  height: 550px;
-
-  .hs-map-panel__chart {
-    width: 100%;
-    height: 100%;
   }
 }
 

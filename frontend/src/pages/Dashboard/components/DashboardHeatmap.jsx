@@ -130,6 +130,7 @@ export default function DashboardHeatmap({
           className="hs-map-panel__chart"
           option={option}
           onEvents={events}
+          style={{ width: "100%", height: "100%" }}
         />
       </div>
     </div>
