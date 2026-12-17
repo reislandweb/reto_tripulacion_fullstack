@@ -11,7 +11,9 @@ const errorHandler = require('./middlewares/errorHandler');
 
 // Rutas del proyecto
 const usersRoutes = require("./routes/user.routes.js");
-const companyRoutes = require("./routes/company.routes.js")
+const dataRoutes = require("./routes/data.routes.js");
+const salesStatusRoutes = require("./routes/salesStatus.routes.js");
+// const companyRoutes = require("./routes/company.routes.js")
 // Seguridad y parseo básico
 
 const app = express();
@@ -35,9 +37,13 @@ app.use(morgan("dev"));
 // Rutas principales
 
 app.use("/api/user", usersRoutes);
-app.use("/api/company", companyRoutes);
+app.use("/api/data", dataRoutes);
+app.use("/api/sales-status", salesStatusRoutes);
+// app.use("/api/company", companyRoutes);
 
 app.use(error404);
 app.use(errorHandler);
+
+app.set("trust proxy", 1)
 
 module.exports = app;

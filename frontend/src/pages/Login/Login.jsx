@@ -13,9 +13,7 @@ export default function Login() {
     e.preventDefault();
 
     try {
-      const respuesta = await login(email, password);
-
-      console.log("Login correcto:", respuesta);
+      await login(email, password);
 
       // La cookie HttpOnly la gestiona automáticamente el navegador.
 
@@ -30,7 +28,7 @@ export default function Login() {
   return (
     <main className="hs-login">
       <div className="hs-login__layout">
-        <section className="hs-login__story" aria-label="Hornetsecurity">
+        <section className="hs-login__story" aria-label="Prospecciónm comercial">
           <div className="hs-login__ambient" aria-hidden="true">
             <i /><i /><i /><span />
           </div>
@@ -42,7 +40,7 @@ export default function Login() {
           </div>
 
           <div className="hs-login__visual" aria-hidden="true">
-            <img src="/logo_stacked_color.png" alt="" />
+            <img src="/vertical_negativo.webp" alt="" />
           </div>
 
           <div className="hs-login__assurance">
@@ -58,7 +56,7 @@ export default function Login() {
         <section className="hs-login__panel" aria-labelledby="login-title">
           <div className="hs-login__card">
             <div className="hs-login__mobile-brand">
-              <img src="/logo_stacked_color.png" alt="Hornetsecurity" />
+              <img src="/vertical_negativo.webp" alt="Prospección comercial" />
             </div>
 
             <div className="hs-login__intro">

@@ -15,12 +15,6 @@ const createUser = async (username, email, password, role='user') => {
     }
     return createUser.rows[0]
 }
-// const newUser = {
-//     username:'ejemploBORRAR',
-//     email:'ejemplo2@gmail.com',
-//     password: 123456
-// }
-// createUser(newUser).then(data => console.log(data));
 
 const findUserByEmail = async (email) => {
     let client, searchByEmail;
@@ -101,6 +95,8 @@ const findUserById = async (id) => {
 
         return result.rows[0];
 
+    } catch (error) {
+        throw error;
     } finally {
         client?.release();
     }
