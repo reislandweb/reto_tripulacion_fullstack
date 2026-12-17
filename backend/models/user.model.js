@@ -95,6 +95,8 @@ const findUserById = async (id) => {
 
         return result.rows[0];
 
+    } catch (error) {
+        throw error;
     } finally {
         client?.release();
     }

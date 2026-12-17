@@ -125,19 +125,23 @@ export default function Dashboard() {
   async function handleSelectCompany(company) {
     setSelectedCompany(company);
 
-    const enrichedCompany = await enrichCompanyDetail(company);
-    if (!enrichedCompany) return;
+    try {
+      const enrichedCompany = await enrichCompanyDetail(company);
+      if (!enrichedCompany) return;
 
-    setSelectedCompany((current) => {
-      if (!current) return current;
-      const currentKey = String(current.dominio || current.id || "")
-        .trim()
-        .toLowerCase();
-      const targetKey = String(company.dominio || company.id || "")
-        .trim()
-        .toLowerCase();
-      return currentKey === targetKey ? enrichedCompany : current;
-    });
+      setSelectedCompany((current) => {
+        if (!current) return current;
+        const currentKey = String(current.dominio || current.id || "")
+          .trim()
+          .toLowerCase();
+        const targetKey = String(company.dominio || company.id || "")
+          .trim()
+          .toLowerCase();
+        return currentKey === targetKey ? enrichedCompany : current;
+      });
+    } catch (error) {
+      console.error("Error al cargar el detalle de la empresa:", error);
+    }
   }
 
   // Se ejecuta al pulsar el botón de limpiar filtros en `DashboardFiltersBar`

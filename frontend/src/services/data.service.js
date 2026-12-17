@@ -15,9 +15,11 @@ const getDataPotenciales = async (params = {}) => {
 
   const url = query ? `/data/potenciales?${query}` : "/data/potenciales";
 
-  return await apiRequest(url, {
-    method: "GET",
-  });
+  try {
+    return await apiRequest(url, { method: "GET" });
+  } catch (error) {
+    throw new Error("No se pudieron cargar los potenciales", { cause: error });
+  }
 };
 
 const getDataEmpresas = async (params = {}) => {
@@ -33,9 +35,11 @@ const getDataEmpresas = async (params = {}) => {
 
   const url = query ? `/data/empresas?${query}` : "/data/empresas";
 
-  return await apiRequest(url, {
-    method: "GET",
-  });
+  try {
+    return await apiRequest(url, { method: "GET" });
+  } catch (error) {
+    throw new Error("No se pudieron cargar las empresas", { cause: error });
+  }
 };
 
 const getDataMapaCalor = async (params = {}) => {
@@ -47,9 +51,11 @@ const getDataMapaCalor = async (params = {}) => {
 
   const url = query ? `/data/mapa-calor?${query}` : "/data/mapa-calor";
 
-  return await apiRequest(url, {
-    method: "GET",
-  });
+  try {
+    return await apiRequest(url, { method: "GET" });
+  } catch (error) {
+    throw new Error("No se pudo cargar el mapa de calor", { cause: error });
+  }
 };
 
 const getDataAvisos = async (params = {}) => {
@@ -64,9 +70,11 @@ const getDataAvisos = async (params = {}) => {
 
   const url = query ? `/data/avisos?${query}` : "/data/avisos";
 
-  return await apiRequest(url, {
-    method: "GET",
-  });
+  try {
+    return await apiRequest(url, { method: "GET" });
+  } catch (error) {
+    throw new Error("No se pudieron cargar los avisos", { cause: error });
+  }
 };
 
 // Origen: dominio de la empresa seleccionada.
@@ -75,17 +83,25 @@ const getDataEmpresasByDominio = async (dominio) => {
   const cleanDomain = String(dominio || "").trim();
   if (!cleanDomain) return null;
 
-  return await apiRequest(
-    `/data/empresas/${encodeURIComponent(cleanDomain)}`,
-    { method: "GET" }
-  );
+  try {
+    return await apiRequest(
+      `/data/empresas/${encodeURIComponent(cleanDomain)}`,
+      { method: "GET" }
+    );
+  } catch (error) {
+    throw new Error(`No se pudo cargar la empresa ${cleanDomain}`, { cause: error });
+  }
 };
 
 const postDataPredecir = async (datos) => {
-  return apiRequest("/data/predecir", {
-    method: "POST",
-    body: JSON.stringify(datos),
-  });
+  try {
+    return await apiRequest("/data/predecir", {
+      method: "POST",
+      body: JSON.stringify(datos),
+    });
+  } catch (error) {
+    throw new Error("No se pudo calcular la predicción", { cause: error });
+  }
 };
 
 export default {

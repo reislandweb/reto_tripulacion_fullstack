@@ -13,13 +13,16 @@ const pool = new Pool({
 });
 
 const prueba = async () => {
-    // Abrir conexion
-        const client = await pool.connect();
-        //lanzar peticiones sql
+    let client;
+    try {
+        client = await pool.connect();
         const result = await client.query("SELECT NOW()");
         console.log("Conectado a la BBDD de PostgreSQL: " + result.rows[0].now);
-        //Cerrar conexion
-    client.release();
+    } catch (error) {
+        throw error;
+    } finally {
+        client?.release();
+    }
 }
 
 prueba().catch((err) => console.error("Database error:", err));
