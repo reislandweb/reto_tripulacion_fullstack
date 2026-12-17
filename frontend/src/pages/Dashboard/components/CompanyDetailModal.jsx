@@ -3,6 +3,103 @@ import { useEffect, useState } from "react";
 // Servicio de acceso a las rutas de Data del backend (incluye GET /data/empresas/:dominio)
 import dataService from "../../../services/data.service.js";
 import SalesStatusSelector from "./SalesStatusSelector.jsx";
+import { formatHotnetsCode } from "../../../utils/dashboardDataMapper.js";
+
+// Readable labels for the company fields (only these are shown)
+const COMPANY_LABELS = {
+  razon_social: "Razón social",
+  dominio: "Dominio",
+  provincia: "Provincia",
+  sector: "Sector",
+  cnae: "CNAE",
+  forma_juridica: "Forma jurídica",
+  empleados: "Empleados",
+  facturacion_eur: "Facturación",
+  fuente_facturacion: "Fuente de la facturación",
+  crecimiento_ventas: "Crecimiento de ventas",
+  resultado_eur: "Resultado",
+  origen: "Origen",
+  actualizado_en: "Actualizado",
+};
+
+// Fields shown as a percentage
+const PERCENT_KEYS = ["crecimiento_ventas", "dmarc_pct", "prob_venta", "lead_score"];
+
+// Turns a raw value into readable text
+function formatValue(key, value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.length ? value.join(", ") : "—";
+  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (key.endsWith("_eur")) {
+    return Number(value).toLocaleString("es-ES", {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 0,
+    });
+  }
+  if (PERCENT_KEYS.includes(key)) return `${Number(value).toLocaleString("es-ES")} %`;
+  if (key.endsWith("_en")) return new Date(value).toLocaleDateString("es-ES");
+  if (typeof value === "number") return value.toLocaleString("es-ES");
+  return String(value);
+}
+
+// Readable labels for the technical signals
+const SIGNAL_LABELS = {
+  escaneado_en: "Escaneado",
+  proveedor_correo: "Proveedor de correo",
+  pasarela: "Pasarela de seguridad",
+  mx_principal: "MX principal",
+  grupo_hornet: "MX de Hornetsecurity",
+  grupo_hornet_spf: "Hornetsecurity en SPF",
+  spf_existe: "SPF configurado",
+  spf_estricto: "SPF estricto",
+  spf_incluye_m365: "SPF incluye Microsoft 365",
+  spf_incluye_google: "SPF incluye Google",
+  spf_n_servicios: "Servicios en SPF",
+  spf_servicios_seguridad: "Servicios de seguridad en SPF",
+  dmarc_politica: "Política DMARC",
+  dmarc_pct: "Cobertura DMARC",
+  m365_verificado: "Microsoft 365 verificado",
+  tenant_tipo: "Tipo de tenant",
+  autodiscover: "Autodiscover",
+  intune: "Intune",
+  teams: "Teams",
+  adfs: "ADFS",
+  competidor_awareness: "Competidor en concienciación",
+  competidor_dmarc: "Competidor en DMARC",
+};
+
+// Readable labels for the recommendation
+const RECOMMENDATION_LABELS = {
+  estado: "Estado",
+  nba: "Siguiente producto a ofrecer",
+  siguientes_productos: "Productos posteriores",
+  plan_recomendado: "Plan recomendado",
+  prob_venta: "Probabilidad de venta",
+  lead_score: "Lead score",
+  segmento: "Segmento",
+  calculado_en: "Calculado",
+};
+
+// Readable names for the alert types
+const ALERT_TYPE_LABELS = {
+  sube_nota: "Sube la nota",
+  paso_a_m365: "Pasa a Microsoft 365",
+};
+
+// Label/value grid reused by every section
+function DataGrid({ labels, data }) {
+  return (
+    <dl className="hs-modal__grid">
+      {Object.entries(labels).map(([key, label]) => (
+        <div key={key}>
+          <dt>{label}</dt>
+          <dd>{formatValue(key, data[key])}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 // Modal con toda la información de la empresa y descarga de PDF
 export default function CompanyDetailModal({
@@ -81,11 +178,17 @@ export default function CompanyDetailModal({
     ...(Array.isArray(detailData?.avisos) ? { avisos: detailData.avisos } : {}),
   };
 
-  // Unimos propiedades limpias de la empresa con las secciones adicionales de la ficha
-  const displayEntries = Object.entries({
-    ...mergedCompany,
-    ...extraSections,
-  }).filter(([key]) => !key.startsWith("_"));
+  // Recommendation with product codes translated; probability taken from the card so both match
+  const rec = detailData?.recomendacion;
+  const recommendation = rec
+    ? {
+        ...rec,
+        nba: rec.nba ? formatHotnetsCode(rec.nba) : null,
+        plan_recomendado: rec.plan_recomendado ? formatHotnetsCode(rec.plan_recomendado) : null,
+        siguientes_productos: (rec.siguientes_productos || []).map(formatHotnetsCode),
+        prob_venta: company._saleProbability,
+      }
+    : null;
 
   return (
     <div
@@ -131,26 +234,76 @@ export default function CompanyDetailModal({
           </div>
         </header>
 
-        {/* Muestra todas las propiedades de la empresa y secciones del detalle excluyendo las auxiliares con "_" */}
+        {/* Ficha formateada: estado comercial, empresa, señales, puntuaciones, recomendación y avisos */}
         <div className="hs-modal__body">
           {/* Estado comercial de la empresa (F-07) */}
           {normalizedDomain && (
             <SalesStatusSelector key={normalizedDomain} domain={normalizedDomain} />
           )}
-          {displayEntries.map(([key, value]) => (
-            <div className="hs-modal__row" key={key}>
-              <strong>{key}</strong>
-              <div>
-                {typeof value === "object" && value !== null ? (
-                  // Si el campo es un objeto o array, lo mostramos formateado con indentación
-                  <pre>{JSON.stringify(value, null, 2)}</pre>
-                ) : (
-                  // Si es un valor simple (texto, número, booleano), lo mostramos como texto
-                  <span>{String(value ?? "—")}</span>
-                )}
-              </div>
-            </div>
-          ))}
+
+          <section className="hs-modal__section">
+            <h3>Datos de la empresa</h3>
+            <DataGrid labels={COMPANY_LABELS} data={mergedCompany} />
+          </section>
+
+          {detailData?.senales && (
+            <section className="hs-modal__section">
+              <h3>Señales técnicas</h3>
+              <DataGrid labels={SIGNAL_LABELS} data={detailData.senales} />
+            </section>
+          )}
+
+          {detailData?.puntuaciones?.length > 0 && (
+            <section className="hs-modal__section">
+              <h3>Puntuaciones por producto</h3>
+              <ul className="hs-modal__scores">
+                {detailData.puntuaciones.map((score) => (
+                  <li key={`${score.producto}-${score.calculado_en}`} className="hs-modal__score">
+                    <div className="hs-modal__score-head">
+                      <strong>{formatHotnetsCode(score.producto)}</strong>
+                      <span>Nota {score.nota}</span>
+                    </div>
+                    {score.motivos?.length > 0 && (
+                      <ul className="hs-modal__reasons">
+                        {score.motivos.map((motivo) => (
+                          <li key={motivo}>{motivo}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {recommendation && (
+            <section className="hs-modal__section">
+              <h3>Recomendación</h3>
+              <DataGrid labels={RECOMMENDATION_LABELS} data={recommendation} />
+            </section>
+          )}
+
+          {detailData?.avisos?.length > 0 && (
+            <section className="hs-modal__section">
+              <h3>Avisos</h3>
+              <ul className="hs-modal__alerts">
+                {detailData.avisos.map((alert) => (
+                  <li key={alert.id} className="hs-modal__alert">
+                    <div className="hs-modal__alert-head">
+                      <strong>{ALERT_TYPE_LABELS[alert.tipo] || alert.tipo}</strong>
+                      <span>{formatValue("fecha_en", alert.fecha)}</span>
+                    </div>
+                    {alert.detalle && <p>{alert.detalle}</p>}
+                    {alert.nota_antes != null && alert.nota_despues != null && (
+                      <span className="hs-modal__alert-change">
+                        Nota {alert.nota_antes} → {alert.nota_despues}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
     </div>
