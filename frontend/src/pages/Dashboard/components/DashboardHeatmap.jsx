@@ -61,9 +61,9 @@ export default function DashboardHeatmap({
       top: 14,
       textStyle: { color: "#cbd5e1", fontSize: 12 },
       pieces: [
-        { min: 80, max: 100, label: "Segmento Alto (80–100)", color: "#0369a1" },
-        { min: 50, max: 79.9, label: "Segmento Medio (50–79)", color: "#0284c7" },
-        { min: 0, max: 49.9, label: "Segmento Bajo (0–49)", color: "#bae6fd" },
+        { min: 80, max: 100, label: "Segmento Alto (80–100)", color: "#14CC9E" },
+        { min: 50, max: 79.9, label: "Segmento Medio (50–79)", color: "#009FE3" },
+        { min: 0, max: 49.9, label: "Segmento Bajo (0–49)", color: "#607080" },
       ],
     },
     series: [
