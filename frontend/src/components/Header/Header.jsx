@@ -27,7 +27,7 @@ export default function Header() {
     <header className="hs-app-header">
       <div className="hs-app-header__inner">
         <a className="hs-app-header__brand" href="/" aria-label="prospeccionComercial, inicio">
-          <img src="/logo_stacked_color.png" alt="Prospección Comercial" />
+          <img src="/icono_512.png" alt="Prospección Comercial" />
         </a>
         <span className="hs-app-header__divider" aria-hidden="true" />
         <p className="hs-app-header__tagline">Prospección comercial de pymes</p>

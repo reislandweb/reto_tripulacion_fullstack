@@ -40,7 +40,7 @@ export default function Login() {
           </div>
 
           <div className="hs-login__visual" aria-hidden="true">
-            <img src="/logo_stacked_color.png" alt="" />
+            <img src="/vertical_negativo.webp" alt="" />
           </div>
 
           <div className="hs-login__assurance">
@@ -56,7 +56,7 @@ export default function Login() {
         <section className="hs-login__panel" aria-labelledby="login-title">
           <div className="hs-login__card">
             <div className="hs-login__mobile-brand">
-              <img src="/logo_stacked_color.png" alt="Prospección comercial" />
+              <img src="/vertical_negativo.webp" alt="Prospección comercial" />
             </div>
 
             <div className="hs-login__intro">
