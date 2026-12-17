@@ -19,7 +19,7 @@
   }
 
   &__brand { display: inline-flex; flex: 0 0 auto; align-items: center; }
-  &__brand img { display: block; width: 116px; max-height: 76px; object-fit: contain; }
+  &__brand img { display: block; width: 56px; height: 56px; object-fit: contain; }
   &__divider { width: 1px; height: 32px; background: hs.$divider-color-soft; }
   &__tagline { margin: 0; color: hs.$text-muted; font-size: hs.$font-size-caption; letter-spacing: .01em; }
   &__context { display: inline-flex; align-items: center; gap: 9px; margin-left: auto; color: hs.$text-subtle; font-size: hs.$font-size-small; }
@@ -32,7 +32,7 @@
 
   @include hs.mq-down(sm) {
     &__inner { min-height: 70px; gap: 12px; }
-    &__brand img { width: 98px; max-height: 64px; }
+    &__brand img { width: 46px; height: 46px; }
     &__divider { height: 26px; }
     &__tagline { max-width: 150px; font-size: 11px; line-height: 1.35; }
     &__context { display: none; }
