@@ -9,7 +9,7 @@
 > - **Cuánto cambia:** casi nunca. Si cambia, cambia el rumbo del proyecto.
 > - **Quién lo lee:** todo el equipo de Full Stack y, si hace falta, DS y Cyber para entender el objetivo común.
 
-**Estado:** 🟡 Borrador — pendiente de aprobación del equipo Full Stack.
+**Estado:** 🟢 Aprobado · actualizado el 17/12/2026 con lo que se ha entregado (decisiones D-07 a D-10).
 
 ---
 
@@ -70,29 +70,28 @@ y con PRs aprobadas por Ciber.
 ## 6. Relación con otras verticales
 
 ```
-Data (API / JSON ficticio) ──► Nuestro back ──► Nuestro front ──► Comercial
-                                   │
-                                   └──► Nuestra BD (usuarios, llamadas)
-Ciber ──► revisa y aprueba todas nuestras PRs
+API de Data ──(token de servicio)──► Nuestro back ──► Nuestro front ──► Comercial
+                                         │
+                                         └──► Nuestra BD (usuarios, estado comercial)
+Ciber ──► revisa y aprueba nuestras PRs a main + pipeline de seguridad en GitHub
 ```
 
-- **Data nos da:** empresas, señales técnicas (proveedor de correo, competidor…), notas por producto y recomendación (estado, lead score, producto a ofrecer).
-  Mientras no esté la API, usamos `backend/services/datosFicticios.json`.
+- **Data nos da:** una API con las empresas, sus señales técnicas (proveedor de correo, pasarela, competidor…), las notas por producto, la recomendación (estado, lead score, producto a ofrecer, plan) y los datos del mapa por provincia. El back la llama con un token guardado en `.env` (ver D-07).
 - **Nosotros podríamos darle a Data:** el estado comercial de cada empresa (vendida, descartada…), por si les sirve para mejorar el modelo.
-- **Ciber nos da:** la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-leads/blob/main/docs/GUIA_SEGURIDAD.md), la checklist de la plantilla de PR y los análisis automáticos en GitHub. Lo que nos afecta está recogido en `features.md`.
+- **Ciber nos da:** la [guía de desarrollo seguro](https://github.com/papaya1477/hornet-leads/blob/main/docs/GUIA_SEGURIDAD.md), la checklist de la plantilla de PR, el pipeline `security` (gitleaks, semgrep, npm audit, trivy) y la revisión de las PRs a `main`. Lo que nos afecta está recogido en `features.md`.
 
-El detalle técnico de qué se intercambia irá en `contracts.md`.
+El detalle técnico de qué se intercambia (endpoints, campos y variables de entorno) está en [`architecture.md`](architecture.md).
 
 ## 7. Decisiones tomadas
 
 > Cada decisión explica **qué** se decidió y **por qué**, para que nadie tenga que volver a discutirla sin motivo.
 > Estado: 🟡 propuesta · 🟢 aprobada · 🔴 descartada.
 
-### D-01 · El mapa de calor es un mapa de España por provincias — 🟢 aprobada (11/12/2026)
+### D-01 · El mapa de calor es un mapa de España por provincias — 🟢 aprobada (11/12/2026) · el color lo cambia D-08
 Cada provincia se colorea según cuántas de sus empresas recomienda Data `llamar`. Al pulsar una provincia se ve la lista de empresas y, desde ahí, su ficha.
 **Por qué:** responde a la pregunta del comercial ("¿dónde están mis oportunidades y a quién llamo?") y Data ya nos da la `provincia` de cada empresa.
 
-### D-02 · Full Stack no modela los datos de empresas; solo guarda los suyos y un respaldo — 🟢 aprobada (12/12/2026)
+### D-02 · Full Stack no modela los datos de empresas; solo guarda los suyos y un respaldo — 🟢 aprobada (12/12/2026) · ⚠️ el respaldo queda sin activar (ver D-07)
 Los datos de empresas se piden a Data. En nuestra BD guardamos lo que genera la app: **usuarios** y **llamadas**.
 La ficha de empresa la monta el back juntando ambas fuentes, unidas por el **dominio**.
 
@@ -136,6 +135,24 @@ No hay que confundir dos datos distintos:
 Cualquier cuenta `sales` o `admin` ve todas las empresas y todas las llamadas. Cada llamada guarda quién la hizo, y en el MVP no se puede editar ni borrar.
 **Por qué:** es un único equipo de ventas, y así nadie llama a una empresa que ya ha atendido otra persona. Queda por escrito porque la guía de Ciber pide controlar quién accede a cada dato: aquí el acceso compartido es intencionado, no un descuido.
 
+### D-07 · El back hace de intermediario con la API de Data — 🟢 aplicada (recogida el 17/12/2026)
+Cuando Data publicó su API, el back pasó a exponer en `/api/data/*` los mismos endpoints que ella (`empresas`, `empresas/:dominio`, `potenciales`, `mapa-calor`, `avisos`, `predecir`). Cada petición exige sesión, el back añade el token de servicio y corta a los 5 segundos.
+El respaldo de D-02 (tabla `cache` y JSON estático) **no está activado**: la tabla existe en `schema.sql`, pero el código que la usa está comentado.
+**Por qué:** la API de Data ya filtra, pagina y agrega (p. ej. el mapa), así que reenviar sus respuestas era lo más rápido y evita duplicar lógica. El respaldo se quedó fuera por tiempo.
+**Riesgo asumido:** si la API de Data se cae, el dashboard muestra "No se pudieron cargar las empresas".
+
+### D-08 · El mapa se colorea por la nota media de cada provincia — 🟢 aplicada (recogida el 17/12/2026) (cambia D-01)
+Cada provincia toma el color de su segmento según la `nota_media` que devuelve `/mapa-calor`: alto (80–100), medio (50–79) o bajo (0–49). Pulsar una provincia filtra la lista; pulsarla otra vez quita el filtro.
+**Por qué:** es el dato que Data ya entrega agregado por provincia, y con él se ve de un vistazo la calidad de las oportunidades de cada zona, no solo su cantidad.
+
+### D-09 · La ficha de empresa es una ventana dentro del dashboard — 🟢 aplicada (recogida el 17/12/2026)
+La ficha se abre con el botón **+ info** de cada tarjeta, sin cambiar de página ni de URL, y se puede descargar en PDF para preparar la llamada.
+**Por qué:** el comercial no pierde la provincia ni los filtros que tenía elegidos, y no hace falta una ruta más protegida.
+
+### D-10 · Una sola lista de empresas con filtros, en lugar de "próximas llamadas" y pestañas — 🟢 aplicada (recogida el 17/12/2026) (cambia F-08a y F-08b)
+El dashboard muestra una lista de empresas ordenada por lead score que se filtra por provincia (mapa), dominio, número de empleados, pack/producto y entorno. Las pestañas por estado comercial (F-08b) quedan para una siguiente versión.
+**Por qué:** con los datos reales de Data hay cientos de empresas, y los filtros resuelven a la vez "a quién llamo primero" y "campañas de un producto o contra un competidor" (F-05 y parte de F-09).
+
 ---
 
 ## Documentos relacionados
@@ -144,6 +161,5 @@ Cualquier cuenta `sales` o `admin` ve todas las empresas y todas las llamadas. C
 |---|---|
 | `product.md` (este) | ¿Qué hacemos y por qué? |
 | `features.md` | ¿Qué debe hacer la app exactamente? |
-| `architecture.md` _(por crear)_ | ¿Cómo lo construimos técnicamente? |
-| `contracts.md` _(por crear)_ | ¿Qué intercambiamos con DS y Cyber? |
+| [`architecture.md`](architecture.md) | ¿Cómo está construido y qué intercambiamos con Data? (incluye lo que iba a ser `contracts.md`) |
 | Trello | ¿Quién hace qué y en qué estado está? |
