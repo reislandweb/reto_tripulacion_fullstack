@@ -10,7 +10,7 @@
 // RETORNA: { companies, heatmapRows, loading, loadError, enrichCompanyDetail }
 // ============================================================================
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // Cliente HTTP centralizado: expone getDataPotenciales, getDataEmpresas,
 // getDataMapaCalor y getDataEmpresasByDominio
@@ -106,127 +106,154 @@ function buildEnrichedCompany(baseCompany, detailResponse) {
   };
 }
 
+async function enrichListEnvironments(list, requestGeneration, generation, setCompanies) {
+  const domains = Array.from(
+    new Set(list.map((item) => String(item?.dominio || "").trim()).filter(Boolean))
+  );
+  const concurrency = 6;
+  let index = 0;
+
+  async function worker() {
+    while (index < domains.length && requestGeneration === generation.current) {
+      const currentDomain = domains[index++];
+      try {
+        const res = await dataService.getDataEmpresasByDominio(currentDomain);
+        if (requestGeneration !== generation.current) return;
+        setCompanies((prev) => prev.map((company) => {
+          const domain = String(company?.dominio || "").trim().toLowerCase();
+          if (domain !== currentDomain.toLowerCase()) return company;
+          return buildEnrichedCompany(company, res) || company;
+        }));
+      } catch {
+        // Si falla un dominio concreto, conserva los datos del listado.
+      }
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, domains.length) }, () => worker())
+  );
+}
+
 // ----------------------------------------------------------------------------
 // HOOK: useDashboardData
 // PARÁMETRO: packOrProduct -> Filtro de pack/producto activo; se envía como
 //            parámetro `{ producto: packOrProduct }` a GET /data/mapa-calor.
 // ----------------------------------------------------------------------------
 export function useDashboardData(packOrProduct) {
+  const pageSize = 25;
   // Arranca vacío ([]) para evitar el parpadeo de datos mock al recargar
   const [companies, setCompanies] = useState([]);
   // Filas crudas devueltas por GET /data/mapa-calor
   const [heatmapRows, setHeatmapRows] = useState([]);
   // True mientras se consultan las fuentes iniciales del dashboard
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   // True solo si fallan simultáneamente /potenciales y /empresas
   const [loadError, setLoadError] = useState(false);
+  const offsets = useRef({ empresas: 0, potenciales: 0 });
+  const sourceHasMore = useRef({ empresas: true, potenciales: true });
+  const requestInFlight = useRef(false);
+  const generation = useRef(0);
 
-  useEffect(() => {
-    let active = true;
+  const loadNextPage = useCallback(async (isInitial = false) => {
+    if (requestInFlight.current || (!isInitial && !sourceHasMore.current.empresas && !sourceHasMore.current.potenciales)) return;
 
-    // SUBPROCESO: enrichListEnvironments
-    // MOTIVO: Los listados generales no traen el entorno real; ese dato viene
-    //         en GET /data/empresas/:dominio.
-    // QUÉ HACE: Recorre los dominios únicos con 6 peticiones concurrentes y va
-    //           actualizando `company._entorno` en el estado `companies`.
-    
-    async function enrichListEnvironments(list) {
-      const domains = Array.from(
-        new Set(
-          list
-            .map((item) => String(item?.dominio || "").trim())
-            .filter(Boolean)
-        )
-      );
+    requestInFlight.current = true;
+    const requestGeneration = generation.current;
+    if (isInitial) setLoading(true);
+    else setLoadingMore(true);
 
-      const concurrency = 6;
-      let index = 0;
+    const requests = [
+      sourceHasMore.current.potenciales
+        ? dataService.getDataPotenciales({ limit: pageSize, offset: offsets.current.potenciales })
+        : Promise.resolve(null),
+      sourceHasMore.current.empresas
+        ? dataService.getDataEmpresas({ limit: pageSize, offset: offsets.current.empresas })
+        : Promise.resolve(null),
+    ];
 
-      async function worker() {
-        while (index < domains.length && active) {
-          const currentDomain = domains[index++];
-          try {
-            // GET /data/empresas/:dominio vía src/services/data.service.js
-            const res = await dataService.getDataEmpresasByDominio(currentDomain);
-            if (!active) return;
-
-            setCompanies((prev) =>
-              prev.map((company) => {
-                const compDomain = String(company?.dominio || "")
-                  .trim()
-                  .toLowerCase();
-                if (compDomain !== currentDomain.toLowerCase()) return company;
-
-                const enriched = buildEnrichedCompany(company, res);
-                return enriched || company;
-              })
-            );
-          } catch {
-            // Si falla un dominio concreto, conserva su registro actual.
-          }
-        }
-      }
-
-      await Promise.all(
-        Array.from({ length: Math.min(concurrency, domains.length) }, () =>
-          worker()
-        )
-      );
+    const [potRes, empRes] = await Promise.allSettled(requests);
+    if (requestGeneration !== generation.current) {
+      requestInFlight.current = false;
+      return;
     }
 
+    const potenciales = potRes.status === "fulfilled" && potRes.value
+      ? parseNormalizedRecords(potRes.value)
+      : [];
+    const empresas = empRes.status === "fulfilled" && empRes.value
+      ? parseNormalizedRecords(empRes.value)
+      : [];
+
+    if (potRes.status === "fulfilled" && potRes.value) {
+      sourceHasMore.current.potenciales = potenciales.length === pageSize;
+      offsets.current.potenciales += pageSize;
+    } else if (potRes.status === "rejected") {
+      sourceHasMore.current.potenciales = false;
+    }
+    if (empRes.status === "fulfilled" && empRes.value) {
+      sourceHasMore.current.empresas = empresas.length === pageSize;
+      offsets.current.empresas += pageSize;
+    } else if (empRes.status === "rejected") {
+      sourceHasMore.current.empresas = false;
+    }
+
+    const combined = mergeCompanySources(empresas, potenciales);
+    if (combined.length) {
+      setCompanies((prev) => mergeCompanySources(prev, combined));
+      setLoadError(false);
+      enrichListEnvironments(combined, requestGeneration, generation, setCompanies);
+    } else if (
+      isInitial &&
+      potRes.status === "rejected" &&
+      empRes.status === "rejected"
+    ) {
+      setLoadError(true);
+    }
+
+    setHasMore(sourceHasMore.current.empresas || sourceHasMore.current.potenciales);
+    setLoading(false);
+    setLoadingMore(false);
+    requestInFlight.current = false;
+  }, []);
+
+  useEffect(() => {
+    generation.current += 1;
+    const currentGeneration = generation.current;
+    offsets.current = { empresas: 0, potenciales: 0 };
+    sourceHasMore.current = { empresas: true, potenciales: true };
+    requestInFlight.current = false;
+    setCompanies([]);
+    setHeatmapRows([]);
+    setHasMore(true);
+    setLoadError(false);
+
     // ------------------------------------------------------------------------
-    // CARGA INICIAL: fetchDashboardSources
+    // CARGA INICIAL: carga mapa y primer lote de empresas.
     // CONECTA CON src/services/data.service.js:
     //   - getDataPotenciales({ limit: 200, offset: 0 }) -> GET /data/potenciales
     //   - getDataEmpresas({ limit: 200, offset: 0 })    -> GET /data/empresas
     //   - getDataMapaCalor(mapParams)                   -> GET /data/mapa-calor
     // ------------------------------------------------------------------------
     async function fetchDashboardSources() {
-      setLoading(true);
-      setLoadError(false);
-
       const mapParams = packOrProduct ? { producto: packOrProduct } : {};
-
-      const [potRes, empRes, mapRes] = await Promise.allSettled([
-        dataService.getDataPotenciales({ limit: 200, offset: 0 }),
-        dataService.getDataEmpresas({ limit: 200, offset: 0 }),
+      const [mapRes] = await Promise.allSettled([
         dataService.getDataMapaCalor(mapParams),
+        loadNextPage(true),
       ]);
-
-      if (!active) return;
-
-      const potenciales =
-        potRes.status === "fulfilled"
-          ? parseNormalizedRecords(potRes.value)
-          : [];
-      const empresas =
-        empRes.status === "fulfilled" ? parseNormalizedRecords(empRes.value) : [];
-
-      const combined = mergeCompanySources(empresas, potenciales);
-
-      if (combined.length > 0) {
-        setCompanies(combined);
-        setLoadError(false);
-        // Lanza el enriquecimiento de `_entorno` en las tarjetas del listado
-        enrichListEnvironments(combined);
-      } else if (potRes.status === "rejected" && empRes.status === "rejected") {
-        setLoadError(true);
-      } else {
-        setCompanies([]);
-      }
-
+      if (currentGeneration !== generation.current) return;
       if (mapRes.status === "fulfilled" && Array.isArray(mapRes.value?.datos)) {
         setHeatmapRows(mapRes.value.datos);
       }
-
-      setLoading(false);
     }
 
     fetchDashboardSources();
     return () => {
-      active = false;
+      generation.current += 1;
     };
-  }, [packOrProduct]);
+  }, [packOrProduct, loadNextPage]);
 
   // --------------------------------------------------------------------------
   // FUNCIÓN EXPUESTA: enrichCompanyDetail
@@ -262,6 +289,9 @@ export function useDashboardData(packOrProduct) {
     companies,
     heatmapRows,
     loading,
+    loadingMore,
+    hasMore,
+    loadNextPage,
     loadError,
     enrichCompanyDetail,
   };

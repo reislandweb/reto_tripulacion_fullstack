@@ -34,7 +34,7 @@ function getProbabilityStyleData(probability = 0) {
 // Fin: tarjeta individual dentro del listado de empresas.
 export default function CompanyCard({ company, onSelectCompany }) {
   const employeeCount = getEmployeeCount(company);
-  const isHighLead = Boolean(company._isHighPotentialLead);
+  const isHighLead = company._leadScore === 100;
   const probBadge = getProbabilityStyleData(company._saleProbability ?? 0);
   return (
     <article

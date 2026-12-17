@@ -196,7 +196,7 @@ export function buildHeatmapStatsByNotaMedia(rows = []) {
 
 // Origen: lista de empresas normalizadas y filtros activos.
 // Fin: filtra por provincia, dominio, empleados, pack/producto y entorno,
-//      y ordena por mayor número de empleados y mayor probabilidad de venta.
+//      y ordena por lead score, probabilidad de venta y número de empleados.
 export function filterAndSortCompanies(companies = [], filters = {}) {
   const {
     province = "",
@@ -263,12 +263,13 @@ export function filterAndSortCompanies(companies = [], filters = {}) {
       return true;
     })
     .sort((a, b) => {
-      const empDiff = getEmployeeCount(b) - getEmployeeCount(a);
-      if (empDiff !== 0) return empDiff;
+      const leadDiff = (b._leadScore ?? 0) - (a._leadScore ?? 0);
+      if (leadDiff !== 0) return leadDiff;
 
-      const probDiff = (b._saleProbability ?? 0) - (a._saleProbability ?? 0);
-      if (probDiff !== 0) return probDiff;
+      const probabilityDiff =
+        (b._saleProbability ?? 0) - (a._saleProbability ?? 0);
+      if (probabilityDiff !== 0) return probabilityDiff;
 
-      return (b._leadScore ?? 0) - (a._leadScore ?? 0);
+      return getEmployeeCount(b) - getEmployeeCount(a);
     });
 }
