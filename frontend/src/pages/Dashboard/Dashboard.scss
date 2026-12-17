@@ -1,5 +1,6 @@
 /* Origen: hoja de estilos del módulo Dashboard */
 /* Fin: define layout, filtros, mapa, tarjetas, badges por tramo y modal */
+@use '../../styles/hornet/abstracts' as hs;
 
 .hs-dashboard {
   display: flex;
@@ -380,19 +381,99 @@
     gap: 10px;
   }
 
-  &__row {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    font-size: 0.88rem;
+  // Each block of the company detail (company, signals, scores...)
+  &__section {
+    padding-top: hs.$gu2;
+    border-top: hs.$border-width solid hs.$divider-color-soft;
 
-    pre {
-      margin: 0;
-      white-space: pre-wrap;
-      font-size: 0.8rem;
+    h3 {
+      margin: 0 0 hs.$gu1;
+      font-size: hs.$font-size-h5;
+      font-weight: hs.$font-weight-semibold;
+      color: hs.$color-azure-blue;
     }
+  }
+
+  // Label/value grid: 1 column on mobile, 2 from sm, 3 from md
+  &__grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: hs.$gu1 hs.$gu2;
+    font-size: hs.$font-size-meta;
+
+    @include hs.mq(sm) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include hs.mq(md) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    dt {
+      color: hs.$text-muted;
+      font-size: hs.$font-size-xs;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // Score and alert lists
+  &__scores,
+  &__alerts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: hs.$gu1;
+  }
+
+  &__score,
+  &__alert {
+    padding: hs.$gu1;
+    background: hs.$dash-card-bg-alt;
+    border-radius: hs.$radius-sm;
+    font-size: hs.$font-size-meta;
+
+    p {
+      margin: hs.$gu1 0 0;
+      color: hs.$text-muted;
+    }
+  }
+
+  &__score-head,
+  &__alert-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: hs.$gu1;
+  }
+
+  &__score-head span {
+    color: hs.$color-hornet-green;
+    font-weight: hs.$font-weight-semibold;
+  }
+
+  &__alert-head span {
+    color: hs.$text-muted;
+    font-size: hs.$font-size-xs;
+  }
+
+  &__reasons {
+    margin: hs.$gu1 0 0;
+    padding-left: hs.$gu2;
+    color: hs.$text-muted;
+  }
+
+  &__alert-change {
+    display: inline-block;
+    margin-top: hs.$gu1;
+    color: hs.$status-info;
+    font-size: hs.$font-size-xs;
+    font-weight: hs.$font-weight-semibold;
   }
 }
 
