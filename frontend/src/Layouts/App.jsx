@@ -5,14 +5,13 @@ import "./App.css";
 
 export default function App() {
   return (
-    <>
+    <div className="hs-app-shell">
       <Header />
-      
-      <main>
+      <main className="hs-app-main">
         <Dashboard />
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

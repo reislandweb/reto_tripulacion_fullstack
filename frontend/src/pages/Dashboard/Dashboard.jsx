@@ -56,6 +56,9 @@ export default function Dashboard() {
     companies,
     heatmapRows,
     loading,
+    loadingMore,
+    hasMore,
+    loadNextPage,
     loadError,
     enrichCompanyDetail,
   } = useDashboardData(packOrProduct);
@@ -165,6 +168,9 @@ export default function Dashboard() {
           visibleCompanies={visibleCompanies}
           selectedProvince={selectedProvince}
           loading={loading}
+          loadingMore={loadingMore}
+          hasMore={hasMore}
+          onLoadMore={loadNextPage}
           loadError={loadError}
           onSelectCompany={handleSelectCompany}
         />
