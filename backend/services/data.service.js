@@ -4,10 +4,11 @@
 const TIMEOUT_MS = 5000;
 
 const fetchFromApi = async (endpoint, params = {}, options = {}) => {
-  const baseUrl = process.env.DATA_API_URL.replace(/\/$/, "");
-  const url = new URL(`${baseUrl}/${endpoint}`);
+  try {
+    const baseUrl = process.env.DATA_API_URL.replace(/\/$/, "");
+    const url = new URL(`${baseUrl}/${endpoint}`);
 
-  for (const [key, value] of Object.entries(params ?? {})) {
+    for (const [key, value] of Object.entries(params ?? {})) {
     if (value == null || value === "") continue;
 
     // Express puede representar claves repetidas como arrays.
@@ -16,28 +17,34 @@ const fetchFromApi = async (endpoint, params = {}, options = {}) => {
         url.searchParams.append(key, item);
       }
     }
-  }
+    }
 
-  const fetchOptions = {
+    const fetchOptions = {
     method: options.method ?? "GET",
     headers: {
       Authorization: `Bearer ${process.env.DATA_API_TOKEN}`,
     },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-  };
+    };
 
-  if (options.body !== undefined) {
+    if (options.body !== undefined) {
     fetchOptions.headers["Content-Type"] = "application/json";
     fetchOptions.body = JSON.stringify(options.body);
+    }
+
+    const response = await fetch(url, fetchOptions);
+
+    if (!response.ok) {
+      const error = new Error(`status ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error.status) throw error;
+    throw new Error("Error al consultar la API de datos", { cause: error });
   }
-
-  const response = await fetch(url, fetchOptions);
-
-  if (!response.ok) {
-    throw new Error(`status ${response.status}`);
-  }
-
-  return response.json();
 };
 
 // // Única puerta de entrada a los datos de Data (D-02)

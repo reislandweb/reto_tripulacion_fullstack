@@ -12,20 +12,20 @@ function getProbabilityStyleData(probability = 0) {
 
   if (safePct >= 80) {
     return {
-      label: `Prob. Alta (${safePct}%)`,
+      label: "Prob. Alta",
       colorClass: "hs-badge--tier-high",
     };
   }
 
   if (safePct >= 50) {
     return {
-      label: `Prob. Media (${safePct}%)`,
+      label: "Prob. Media",
       colorClass: "hs-badge--tier-mid",
     };
   }
 
   return {
-    label: `Prob. Baja (${safePct}%)`,
+    label: "Prob. Baja",
     colorClass: "hs-badge--tier-low",
   };
 }
@@ -45,10 +45,6 @@ export default function CompanyCard({ company, onSelectCompany }) {
         <h3>{company.razon_social || company.dominio || "Sin razón social"}</h3>
 
         <div className="hs-company-card__badges">
-          <span className={`hs-badge ${probBadge.colorClass}`}>
-            {probBadge.label}
-          </span>
-
           {typeof company._leadScore === "number" && (
             <span
               className={`hs-badge ${isHighLead ? "hs-badge--lead-purple" : "hs-badge--lead-neutral"}`}
@@ -56,6 +52,10 @@ export default function CompanyCard({ company, onSelectCompany }) {
               Lead {company._leadScore}%
             </span>
           )}
+
+          <span className={`hs-badge ${probBadge.colorClass}`}>
+            {probBadge.label}
+          </span>
         </div>
       </div>
       {/* Fin cabecera */}

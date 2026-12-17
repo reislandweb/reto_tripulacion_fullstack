@@ -130,9 +130,13 @@ async function enrichListEnvironments(list, requestGeneration, generation, setCo
     }
   }
 
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, domains.length) }, () => worker())
-  );
+  try {
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, domains.length) }, () => worker())
+    );
+  } catch (error) {
+    console.error("Error al enriquecer empresas:", error);
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -166,6 +170,7 @@ export function useDashboardData(packOrProduct, selectedProvince = "") {
     if (isInitial) setLoading(true);
     else setLoadingMore(true);
 
+    try {
     const requests = [
       sourceHasMore.current.potenciales
         ? dataService.getDataPotenciales({ limit: pageSize, offset: offsets.current.potenciales, provincia: selectedProvince })
@@ -218,9 +223,16 @@ export function useDashboardData(packOrProduct, selectedProvince = "") {
     }
 
     setHasMore(sourceHasMore.current.empresas || sourceHasMore.current.potenciales);
-    setLoading(false);
-    setLoadingMore(false);
-    requestInFlight.current = false;
+    } catch (error) {
+      console.error("Error al cargar empresas:", error);
+      if (requestGeneration === generation.current) setLoadError(true);
+    } finally {
+      if (requestGeneration === generation.current) {
+        setLoading(false);
+        setLoadingMore(false);
+        requestInFlight.current = false;
+      }
+    }
   }, [selectedProvince]);
 
   useEffect(() => {
@@ -243,14 +255,19 @@ export function useDashboardData(packOrProduct, selectedProvince = "") {
     //   - getDataMapaCalor(mapParams)                   -> GET /data/mapa-calor
     // ------------------------------------------------------------------------
     async function fetchDashboardSources() {
-      const mapParams = packOrProduct ? { producto: packOrProduct } : {};
-      const [mapRes] = await Promise.allSettled([
-        dataService.getDataMapaCalor(mapParams),
-        loadNextPage(true),
-      ]);
-      if (currentGeneration !== generation.current) return;
-      if (mapRes.status === "fulfilled" && Array.isArray(mapRes.value?.datos)) {
-        setHeatmapRows(mapRes.value.datos);
+      try {
+        const mapParams = packOrProduct ? { producto: packOrProduct } : {};
+        const [mapRes] = await Promise.allSettled([
+          dataService.getDataMapaCalor(mapParams),
+          loadNextPage(true),
+        ]);
+        if (currentGeneration !== generation.current) return;
+        if (mapRes.status === "fulfilled" && Array.isArray(mapRes.value?.datos)) {
+          setHeatmapRows(mapRes.value.datos);
+        }
+      } catch (error) {
+        console.error("Error al cargar el dashboard:", error);
+        if (currentGeneration === generation.current) setLoadError(true);
       }
     }
 
