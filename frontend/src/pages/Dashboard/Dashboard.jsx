@@ -14,7 +14,7 @@
 //   - ./components/CompanyDetailModal.jsx
 // ============================================================================
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 // Hook propio que encapsula las llamadas GET y la gestión de empresas/mapa
 import { useDashboardData } from "./hooks/useDashboardData.js";
 // Funciones puras para calcular métricas del mapa y filtrar/ordenar tarjetas
@@ -43,6 +43,7 @@ export default function Dashboard() {
   const [employeeRange, setEmployeeRange] = useState("all");    // Tramo de empleados seleccionado
   const [packOrProduct, setPackOrProduct] = useState("");       // Pack/producto filtrado
   const [environment, setEnvironment] = useState("");           // Entorno filtrado (M365, Google...)
+  const [displayLimit, setDisplayLimit] = useState(50);
 
   // --------------------------------------------------------------------------
   // 2. CONEXIÓN CON HOOK DE DATOS (`./hooks/useDashboardData.js`)
@@ -61,7 +62,7 @@ export default function Dashboard() {
     loadNextPage,
     loadError,
     enrichCompanyDetail,
-  } = useDashboardData(packOrProduct);
+  } = useDashboardData(packOrProduct, selectedProvince);
 
   // --------------------------------------------------------------------------
   // 3. DATOS CALCULADOS (MEMORIZADOS CON useMemo)
@@ -76,7 +77,7 @@ export default function Dashboard() {
 
   // Conecta `companies` + estados de filtro con `filterAndSortCompanies` para
   // entregar a `CompanyListSection` únicamente las tarjetas visibles y ordenadas.
-  const visibleCompanies = useMemo(
+  const filteredCompanies = useMemo(
     () =>
       filterAndSortCompanies(companies, {
         province: selectedProvince,
@@ -94,6 +95,25 @@ export default function Dashboard() {
       environment,
     ]
   );
+
+  const visibleCompanies = filteredCompanies.slice(0, displayLimit);
+  const canLoadMore = !loading && !loadingMore &&
+    (filteredCompanies.length > displayLimit || hasMore);
+
+  useEffect(() => {
+    setDisplayLimit(50);
+  }, [selectedProvince]);
+
+  useEffect(() => {
+    if (selectedProvince && !loading && !loadingMore && hasMore && filteredCompanies.length <= displayLimit) {
+      loadNextPage();
+    }
+  }, [displayLimit, filteredCompanies.length, hasMore, loadNextPage, loading, loadingMore, selectedProvince]);
+
+  function handleLoadMore() {
+    setDisplayLimit((current) => current + 50);
+    if (!selectedProvince) loadNextPage();
+  }
 
   // --------------------------------------------------------------------------
   // 4. HANDLERS DE INTERACCIÓN
@@ -170,7 +190,8 @@ export default function Dashboard() {
           loading={loading}
           loadingMore={loadingMore}
           hasMore={hasMore}
-          onLoadMore={loadNextPage}
+          canLoadMore={canLoadMore}
+          onLoadMore={handleLoadMore}
           loadError={loadError}
           onSelectCompany={handleSelectCompany}
         />

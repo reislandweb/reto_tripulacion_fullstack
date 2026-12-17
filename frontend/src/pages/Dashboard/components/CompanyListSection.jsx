@@ -1,6 +1,5 @@
 // Componente hijo que pinta cada subtarjeta de empresa
 import CompanyCard from "./CompanyCard.jsx";
-import { useEffect, useRef } from "react";
 
 // Mitad derecha: listado global o filtrado por provincia con sus estados
 export default function CompanyListSection({
@@ -9,25 +8,11 @@ export default function CompanyListSection({
   loading,
   loadingMore,
   hasMore,
+  canLoadMore,
   onLoadMore,
   loadError,
   onSelectCompany,
 }) {
-  const gridRef = useRef(null);
-  const sentinelRef = useRef(null);
-
-  useEffect(() => {
-    const root = gridRef.current;
-    const sentinel = sentinelRef.current;
-    if (!root || !sentinel || !hasMore || loading || loadingMore || selectedProvince) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) onLoadMore();
-    }, { root, rootMargin: "160px" });
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loading, loadingMore, onLoadMore]);
-
   return (
     <section className="hs-col-right" aria-label="Listado de empresas">
       <div className="hs-list-header">
@@ -39,13 +24,18 @@ export default function CompanyListSection({
       </div>
 
       {/* Estados de carga, error o sin resultados */}
-      {loading && <p className="hs-feedback">Cargando empresas...</p>}
+      {loading && (
+        <div className="hs-cards-grid__loading" role="status" aria-live="polite">
+          <span className="hs-cards-grid__spinner" aria-hidden="true" />
+          <span>Cargando empresas…</span>
+        </div>
+      )}
       {loadError && (
         <p className="hs-feedback hs-feedback--error" role="alert">
           No se pudieron cargar las empresas.
         </p>
       )}
-      {!loading && !loadError && visibleCompanies.length === 0 && (
+      {!loading && !loadingMore && !loadError && visibleCompanies.length === 0 && (
         <p className="hs-feedback">
           {hasMore
             ? "No hay empresas coincidentes en los lotes cargados. Puedes buscar en el siguiente lote."
@@ -54,7 +44,7 @@ export default function CompanyListSection({
       )}
 
       {/* Listado de subtarjetas de empresas */}
-      <div className="hs-cards-grid" ref={gridRef}>
+      <div className="hs-cards-grid">
        {visibleCompanies.map((company, idx) => (
       <CompanyCard
         key={company.id || company.dominio || `card-${idx}`}
@@ -62,16 +52,20 @@ export default function CompanyListSection({
         onSelectCompany={onSelectCompany}
       />
     ))}
-        {hasMore && <div className="hs-cards-grid__sentinel" ref={sentinelRef} aria-hidden="true" />}
-        {loadingMore && <p className="hs-cards-grid__loading">Cargando más empresas…</p>}
-        {selectedProvince && hasMore && (
+        {loadingMore && (
+          <div className="hs-cards-grid__loading" role="status" aria-live="polite">
+            <span className="hs-cards-grid__spinner" aria-hidden="true" />
+            <span>Buscando empresas…</span>
+          </div>
+        )}
+        {canLoadMore && (
           <button
             className="hs-cards-grid__load-more"
             type="button"
             onClick={onLoadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? "Cargando…" : "Buscar en el siguiente lote"}
+            Cargar más empresas
           </button>
         )}
       </div>

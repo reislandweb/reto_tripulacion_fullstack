@@ -140,7 +140,7 @@ async function enrichListEnvironments(list, requestGeneration, generation, setCo
 // PARÁMETRO: packOrProduct -> Filtro de pack/producto activo; se envía como
 //            parámetro `{ producto: packOrProduct }` a GET /data/mapa-calor.
 // ----------------------------------------------------------------------------
-export function useDashboardData(packOrProduct) {
+export function useDashboardData(packOrProduct, selectedProvince = "") {
   const pageSize = 25;
   // Arranca vacío ([]) para evitar el parpadeo de datos mock al recargar
   const [companies, setCompanies] = useState([]);
@@ -154,6 +154,7 @@ export function useDashboardData(packOrProduct) {
   const [loadError, setLoadError] = useState(false);
   const offsets = useRef({ empresas: 0, potenciales: 0 });
   const sourceHasMore = useRef({ empresas: true, potenciales: true });
+  const lastPageSignatures = useRef({ empresas: "", potenciales: "" });
   const requestInFlight = useRef(false);
   const generation = useRef(0);
 
@@ -167,16 +168,15 @@ export function useDashboardData(packOrProduct) {
 
     const requests = [
       sourceHasMore.current.potenciales
-        ? dataService.getDataPotenciales({ limit: pageSize, offset: offsets.current.potenciales })
+        ? dataService.getDataPotenciales({ limit: pageSize, offset: offsets.current.potenciales, provincia: selectedProvince })
         : Promise.resolve(null),
       sourceHasMore.current.empresas
-        ? dataService.getDataEmpresas({ limit: pageSize, offset: offsets.current.empresas })
+        ? dataService.getDataEmpresas({ limit: pageSize, offset: offsets.current.empresas, provincia: selectedProvince })
         : Promise.resolve(null),
     ];
 
     const [potRes, empRes] = await Promise.allSettled(requests);
     if (requestGeneration !== generation.current) {
-      requestInFlight.current = false;
       return;
     }
 
@@ -188,13 +188,17 @@ export function useDashboardData(packOrProduct) {
       : [];
 
     if (potRes.status === "fulfilled" && potRes.value) {
-      sourceHasMore.current.potenciales = potenciales.length === pageSize;
+      const signature = potenciales.map((item) => String(item.dominio || item.id || "").toLowerCase()).join("|");
+      sourceHasMore.current.potenciales = potenciales.length === pageSize && signature !== lastPageSignatures.current.potenciales;
+      lastPageSignatures.current.potenciales = signature;
       offsets.current.potenciales += pageSize;
     } else if (potRes.status === "rejected") {
       sourceHasMore.current.potenciales = false;
     }
     if (empRes.status === "fulfilled" && empRes.value) {
-      sourceHasMore.current.empresas = empresas.length === pageSize;
+      const signature = empresas.map((item) => String(item.dominio || item.id || "").toLowerCase()).join("|");
+      sourceHasMore.current.empresas = empresas.length === pageSize && signature !== lastPageSignatures.current.empresas;
+      lastPageSignatures.current.empresas = signature;
       offsets.current.empresas += pageSize;
     } else if (empRes.status === "rejected") {
       sourceHasMore.current.empresas = false;
@@ -217,13 +221,14 @@ export function useDashboardData(packOrProduct) {
     setLoading(false);
     setLoadingMore(false);
     requestInFlight.current = false;
-  }, []);
+  }, [selectedProvince]);
 
   useEffect(() => {
     generation.current += 1;
     const currentGeneration = generation.current;
     offsets.current = { empresas: 0, potenciales: 0 };
     sourceHasMore.current = { empresas: true, potenciales: true };
+    lastPageSignatures.current = { empresas: "", potenciales: "" };
     requestInFlight.current = false;
     setCompanies([]);
     setHeatmapRows([]);
